@@ -13,7 +13,7 @@ class AyudaScreen extends StatelessWidget {
       backgroundColor: AppColors.fondoGeneral,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.textoPrincipal),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.textoPrincipal),
           onPressed: () => context.pop(),
         ),
         title: const Text('Ayuda y Soporte'),
@@ -61,7 +61,7 @@ class AyudaScreen extends StatelessWidget {
           Card(
             child: ListTile(
               key: const Key('abrir_normatividad'),
-              leading: const Icon(Icons.menu_book_outlined, color: AppColors.azulMarino),
+              leading: Icon(Icons.menu_book_outlined, color: AppColors.azulMarino),
               title: const Text('Normatividad del agua potable', style: TextStyle(fontWeight: FontWeight.w700)),
               subtitle: const Text('Decretos y resoluciones que aplican en la PTAP', style: TextStyle(fontSize: 12)),
               trailing: const Icon(Icons.chevron_right_rounded),
@@ -151,7 +151,7 @@ class _TarjetaAyuda extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.bordes, width: 1.2),
+        side: BorderSide(color: AppColors.bordes, width: 1.2),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -172,7 +172,7 @@ class _TarjetaAyuda extends StatelessWidget {
                 Expanded(
                   child: Text(
                     titulo,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textoPrincipal,
@@ -187,7 +187,7 @@ class _TarjetaAyuda extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 5),
                 child: Text(
                   linea,
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.textoSecundario, height: 1.35),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.textoSecundario, height: 1.35),
                 ),
               ),
             ),

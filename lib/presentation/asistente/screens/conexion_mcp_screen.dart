@@ -88,7 +88,7 @@ class _ConexionMcpScreenState extends State<ConexionMcpScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
+          Text(
             'Conecte un asistente de IA (por ejemplo Claude Code) a los datos de la planta. '
             'El asistente usa las mismas reglas y permisos de su rol.',
             style: TextStyle(fontSize: 13, color: AppColors.textoSecundario, height: 1.4),
@@ -175,7 +175,7 @@ class _ConexionMcpScreenState extends State<ConexionMcpScreen> {
                   alCopiar: () => _copiar(token.token, 'Token'),
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'El token es una clave personal: no lo comparta. No se guarda en el celular; '
                   'si lo pierde, genere uno nuevo.',
                   style: TextStyle(fontSize: 11, color: AppColors.advertencia),
@@ -203,7 +203,7 @@ class _ConexionMcpScreenState extends State<ConexionMcpScreen> {
                 sesion == null
                     ? 'Dependen del rol del usuario que genera el token.'
                     : 'Con el rol ${sesion.rol}, el asistente puede:',
-                style: const TextStyle(fontSize: 12, color: AppColors.textoSecundario),
+                style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
               ),
               const SizedBox(height: 8),
               for (final (nombre, titulo, roles) in _herramientas)
@@ -213,17 +213,17 @@ class _ConexionMcpScreenState extends State<ConexionMcpScreen> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.check_rounded, size: 16, color: AppColors.exito),
+                        Icon(Icons.check_rounded, size: 16, color: AppColors.exito),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text.rich(
                             TextSpan(
                               text: titulo,
-                              style: const TextStyle(fontSize: 12, color: AppColors.textoPrincipal),
+                              style: TextStyle(fontSize: 12, color: AppColors.textoPrincipal),
                               children: [
                                 TextSpan(
                                   text: '  $nombre',
-                                  style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario, fontFamily: 'monospace'),
+                                  style: TextStyle(fontSize: 11, color: AppColors.textoSecundario, fontFamily: 'monospace'),
                                 ),
                               ],
                             ),
@@ -239,7 +239,7 @@ class _ConexionMcpScreenState extends State<ConexionMcpScreen> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(_error!, key: const Key('mcp_error'), style: const TextStyle(color: AppColors.critico, fontSize: 12)),
+              child: Text(_error!, key: const Key('mcp_error'), style: TextStyle(color: AppColors.critico, fontSize: 12)),
             ),
         ],
       ),
@@ -272,7 +272,7 @@ class _Tarjeta extends StatelessWidget {
             children: [
               Icon(icono, size: 18, color: AppColors.azulPrimario),
               const SizedBox(width: 8),
-              Text(titulo, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal)),
+              Text(titulo, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal)),
             ],
           ),
           const SizedBox(height: 12),
@@ -295,9 +295,9 @@ class _Dato extends StatelessWidget {
       child: Text.rich(
         TextSpan(
           text: '$etiqueta: ',
-          style: const TextStyle(fontSize: 12, color: AppColors.textoSecundario),
+          style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
           children: [
-            TextSpan(text: valor, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.textoPrincipal)),
+            TextSpan(text: valor, style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.textoPrincipal)),
           ],
         ),
       ),
@@ -320,7 +320,7 @@ class _Copiable extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(etiqueta, style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
+        Text(etiqueta, style: TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
         const SizedBox(height: 4),
         Container(
           padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
@@ -330,7 +330,7 @@ class _Copiable extends StatelessWidget {
               Expanded(
                 child: SelectableText(
                   visible,
-                  style: const TextStyle(fontSize: 12, fontFamily: 'monospace', color: AppColors.textoPrincipal),
+                  style: TextStyle(fontSize: 12, fontFamily: 'monospace', color: AppColors.textoPrincipal),
                 ),
               ),
               if (alCopiar != null)

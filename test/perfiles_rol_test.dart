@@ -15,6 +15,7 @@ import 'package:planta_agua/presentation/auth/providers/auth_provider.dart';
 import 'package:planta_agua/presentation/auth/screens/perfil_screen.dart';
 import 'package:planta_agua/presentation/history/providers/historial_provider.dart';
 import 'package:planta_agua/presentation/settings/providers/preferencias_provider.dart';
+import 'package:planta_agua/presentation/settings/providers/tema_provider.dart';
 import 'package:planta_agua/presentation/settings/providers/umbrales_provider.dart';
 
 UsuarioPerfil _perfil(String rol, {String id = 'u-1', String nombre = 'Ana Pérez'}) => UsuarioPerfil(
@@ -159,6 +160,7 @@ void main() {
             ChangeNotifierProvider(create: (_) => AlertasProvider()),
             ChangeNotifierProvider(create: (_) => UmbralesProvider()),
             ChangeNotifierProvider(create: (_) => PreferenciasProvider()),
+        ChangeNotifierProvider(create: (_) => TemaProvider()),
           ],
           child: const MaterialApp(home: PerfilScreen()),
         ),

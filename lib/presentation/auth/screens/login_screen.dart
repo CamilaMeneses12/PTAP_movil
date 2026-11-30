@@ -211,11 +211,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                         ),
                                         errorBorder: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(14),
-                                          borderSide: const BorderSide(color: AppColors.error, width: 1.2),
+                                          borderSide: BorderSide(color: AppColors.error, width: 1.2),
                                         ),
                                         focusedErrorBorder: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(14),
-                                          borderSide: const BorderSide(color: AppColors.error, width: 1.6),
+                                          borderSide: BorderSide(color: AppColors.error, width: 1.6),
                                         ),
                                       ),
                                       validator: (valor) {
@@ -260,11 +260,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                         ),
                                         errorBorder: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(14),
-                                          borderSide: const BorderSide(color: AppColors.error, width: 1.2),
+                                          borderSide: BorderSide(color: AppColors.error, width: 1.2),
                                         ),
                                         focusedErrorBorder: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(14),
-                                          borderSide: const BorderSide(color: AppColors.error, width: 1.6),
+                                          borderSide: BorderSide(color: AppColors.error, width: 1.6),
                                         ),
                                       ),
                                       validator: (valor) {

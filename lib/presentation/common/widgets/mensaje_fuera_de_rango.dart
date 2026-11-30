@@ -84,7 +84,7 @@ class IndicadorRangoPermitido extends StatelessWidget {
       padding: const EdgeInsets.only(top: 4, left: 4),
       child: Text(
         'Rango permitido: $textoRango',
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 11,
           color: AppColors.textoSecundario,
           fontWeight: FontWeight.w400,

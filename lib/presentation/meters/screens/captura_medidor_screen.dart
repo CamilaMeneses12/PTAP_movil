@@ -297,7 +297,7 @@ class _CapturaMedidorScreenState extends State<CapturaMedidorScreen> with Widget
         ),
       );
     } else if (c == null || !c.value.isInitialized) {
-      centro = const Center(child: CircularProgressIndicator(color: AppColors.turquesa));
+      centro = Center(child: CircularProgressIndicator(color: AppColors.turquesa));
     } else {
       centro = Center(
         child: CameraPreview(
@@ -339,7 +339,7 @@ class _CapturaMedidorScreenState extends State<CapturaMedidorScreen> with Widget
                 Positioned.fill(
                   child: Container(
                     color: Colors.black54,
-                    child: const Column(
+                    child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         CircularProgressIndicator(color: AppColors.turquesa),
@@ -427,13 +427,13 @@ class _CapturaMedidorScreenState extends State<CapturaMedidorScreen> with Widget
             padding: const EdgeInsets.only(top: 6),
             child: Text(
               'Leído por: $_fuenteLectura',
-              style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+              style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
             ),
           ),
         const SizedBox(height: 14),
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text('Valor detectado',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textoSecundario)),
             ),
@@ -450,7 +450,7 @@ class _CapturaMedidorScreenState extends State<CapturaMedidorScreen> with Widget
           controller: _valorCtrl,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-          style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
+          style: TextStyle(fontSize: 32, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
           decoration: InputDecoration(
             suffixText: 'm³',
             hintText: 'Escriba la lectura',

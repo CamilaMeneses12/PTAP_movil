@@ -41,7 +41,7 @@ class _NormatividadScreenState extends State<NormatividadScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
+            Text(
               'Normas colombianas sobre la calidad del agua para consumo humano que aplican en la planta.',
               style: TextStyle(fontSize: 13, color: AppColors.textoSecundario, height: 1.4),
             ),
@@ -88,14 +88,14 @@ class _TarjetaNorma extends StatelessWidget {
                 decoration: BoxDecoration(color: AppColors.azulClaro, borderRadius: BorderRadius.circular(8)),
                 child: Text(
                   '${norma.anio}',
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.azulMarino),
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.azulMarino),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   norma.nombreCorto,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
                 ),
               ),
             ],
@@ -103,13 +103,13 @@ class _TarjetaNorma extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             norma.titulo,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.azulMarino),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.azulMarino),
           ),
           const SizedBox(height: 4),
-          Text(norma.entidad, style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
+          Text(norma.entidad, style: TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
           const SizedBox(height: 10),
           const _Subtitulo('De qué trata'),
-          Text(norma.deQueTrata, style: const TextStyle(fontSize: 12, color: AppColors.textoPrincipal, height: 1.4)),
+          Text(norma.deQueTrata, style: TextStyle(fontSize: 12, color: AppColors.textoPrincipal, height: 1.4)),
           const SizedBox(height: 10),
           const _Subtitulo('Qué aplica en la PTAP'),
           for (final a in norma.aplicaEnPtap)
@@ -118,8 +118,8 @@ class _TarjetaNorma extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('•  ', style: TextStyle(fontSize: 12, color: AppColors.azulPrimario)),
-                  Expanded(child: Text(a, style: const TextStyle(fontSize: 12, color: AppColors.textoPrincipal, height: 1.35))),
+                  Text('•  ', style: TextStyle(fontSize: 12, color: AppColors.azulPrimario)),
+                  Expanded(child: Text(a, style: TextStyle(fontSize: 12, color: AppColors.textoPrincipal, height: 1.35))),
                 ],
               ),
             ),
@@ -128,7 +128,7 @@ class _TarjetaNorma extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               norma.nota!,
-              style: const TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: AppColors.textoSecundario),
+              style: TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: AppColors.textoSecundario),
             ),
           ],
         ],
@@ -147,7 +147,7 @@ class _Subtitulo extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 4),
       child: Text(
         texto,
-        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textoSecundario),
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textoSecundario),
       ),
     );
   }
@@ -174,7 +174,7 @@ class _RangosDeLaApp extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Rangos que valida la app',
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
           ),
@@ -184,13 +184,13 @@ class _RangosDeLaApp extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 3),
               child: Row(
                 children: [
-                  Expanded(child: Text(nombre, style: const TextStyle(fontSize: 12, color: AppColors.textoSecundario))),
-                  Text(rango, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal)),
+                  Expanded(child: Text(nombre, style: TextStyle(fontSize: 12, color: AppColors.textoSecundario))),
+                  Text(rango, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal)),
                 ],
               ),
             ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Son los mismos valores con los que se validan los registros y se generan las alertas.',
             style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
           ),

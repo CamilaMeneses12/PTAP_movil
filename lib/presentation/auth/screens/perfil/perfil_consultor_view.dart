@@ -91,6 +91,7 @@ class PerfilConsultorView extends StatelessWidget {
         const TituloSeccionPerfil('Preferencias'),
         const TarjetaSeccionPerfil(
           hijos: [
+            SelectorTemaPerfil(),
             SwitchPreferenciaPerfil(
               clave: PreferenciasProvider.resumenSemanal,
               titulo: 'Resumen semanal de cumplimiento',

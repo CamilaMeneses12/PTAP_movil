@@ -69,11 +69,11 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.water_drop_outlined, size: 12, color: AppColors.turquesa),
+                          Icon(Icons.water_drop_outlined, size: 12, color: AppColors.turquesa),
                           const SizedBox(width: 4),
                           Text(
                             perfil?.plantaNombre ?? 'PTAP Villa Clara',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
                               color: AppColors.textoSecundario,
@@ -84,7 +84,7 @@ class HomeScreen extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         'Hola, $nombre',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textoPrincipal,
@@ -111,7 +111,7 @@ class HomeScreen extends StatelessWidget {
                         child: IconButton(
                           key: const Key('abrir_asistente'),
                           tooltip: 'Asistente PTAP',
-                          icon: const Icon(Icons.smart_toy_outlined, size: 22, color: AppColors.azulMarino),
+                          icon: Icon(Icons.smart_toy_outlined, size: 22, color: AppColors.azulMarino),
                           onPressed: () => context.push(AppRoutes.asistente),
                         ),
                       ),
@@ -130,7 +130,7 @@ class HomeScreen extends StatelessWidget {
                               boxShadow: AppColors.sombraSuave,
                             ),
                             child: IconButton(
-                              icon: const Icon(Icons.notifications_none_rounded, size: 22, color: AppColors.azulMarino),
+                              icon: Icon(Icons.notifications_none_rounded, size: 22, color: AppColors.azulMarino),
                               onPressed: () => context.push(AppRoutes.alertas),
                             ),
                           ),
@@ -140,7 +140,7 @@ class HomeScreen extends StatelessWidget {
                               right: 4,
                               child: Container(
                                 padding: const EdgeInsets.all(4),
-                                decoration: const BoxDecoration(color: AppColors.critico, shape: BoxShape.circle),
+                                decoration: BoxDecoration(color: AppColors.critico, shape: BoxShape.circle),
                                 constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
                                 child: Text(
                                   '${alertasProv.activasCount}',
@@ -272,7 +272,7 @@ class HomeScreen extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Column(
+                      Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
@@ -351,13 +351,13 @@ class HomeScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Nuevo Registro en Planta',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
             ),
             const SizedBox(height: 14),
             ListTile(
-              leading: const Icon(Icons.science_outlined, color: AppColors.azulPrimario),
+              leading: Icon(Icons.science_outlined, color: AppColors.azulPrimario),
               title: const Text('Análisis Fisicoquímico (DO-F-070)'),
               subtitle: const Text('pH, cloro, turbidez y color'),
               onTap: () {
@@ -366,7 +366,7 @@ class HomeScreen extends StatelessWidget {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.speed_outlined, color: AppColors.turquesa),
+              leading: Icon(Icons.speed_outlined, color: AppColors.turquesa),
               title: const Text('Lectura de Medidores'),
               subtitle: const Text('Balance y pérdidas de agua'),
               onTap: () {
@@ -375,7 +375,7 @@ class HomeScreen extends StatelessWidget {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.water_outlined, color: AppColors.azulMarino),
+              leading: Icon(Icons.water_outlined, color: AppColors.azulMarino),
               title: const Text('Aforo de Caudal Quebrada La Seca'),
               subtitle: const Text('Método del flotador'),
               onTap: () {

@@ -19,7 +19,7 @@ String _cuando(DateTime fecha, String hora) => '${_fecha.format(fecha)} · $hora
 class TarjetaInicio extends StatelessWidget {
   final String titulo;
   final IconData icono;
-  final Color colorIcono;
+  final Color? colorIcono;
   final Widget child;
   final VoidCallback? alPulsar;
   final Widget? accion;
@@ -29,13 +29,14 @@ class TarjetaInicio extends StatelessWidget {
     required this.titulo,
     required this.icono,
     required this.child,
-    this.colorIcono = AppColors.azulPrimario,
+    this.colorIcono,
     this.alPulsar,
     this.accion,
   });
 
   @override
   Widget build(BuildContext context) {
+    final colorIcono = this.colorIcono ?? AppColors.azulPrimario;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -61,7 +62,7 @@ class TarjetaInicio extends StatelessWidget {
                     Expanded(
                       child: Text(
                         titulo,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textoPrincipal,
@@ -70,7 +71,7 @@ class TarjetaInicio extends StatelessWidget {
                     ),
                     ?accion,
                     if (alPulsar != null && accion == null)
-                      const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textoSecundario),
+                      Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textoSecundario),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -95,19 +96,19 @@ class EstadoVacioInicio extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Icon(Icons.inbox_outlined, size: 18, color: AppColors.textoSecundario),
+        Icon(Icons.inbox_outlined, size: 18, color: AppColors.textoSecundario),
         const SizedBox(width: 8),
         Flexible(
           child: Text(
             texto,
-            style: const TextStyle(fontSize: 12, color: AppColors.textoSecundario),
+            style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
           ),
         ),
         if (alRegistrar != null) ...[
-          const Text(' · ', style: TextStyle(fontSize: 12, color: AppColors.textoSecundario)),
+          Text(' · ', style: TextStyle(fontSize: 12, color: AppColors.textoSecundario)),
           InkWell(
             onTap: alRegistrar,
-            child: const Text(
+            child: Text(
               'Registrar ahora',
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.azulPrimario),
             ),
@@ -158,7 +159,7 @@ class TarjetaPendientesHoy extends StatelessWidget {
       icono: Icons.checklist_rounded,
       accion: Text(
         '$hechos de ${estado.length}',
-        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textoSecundario),
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textoSecundario),
       ),
       child: Column(
         children: [
@@ -196,14 +197,14 @@ class _FilaPendiente extends StatelessWidget {
             Icon(icono, size: 18, color: AppColors.textoSecundario),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(nombre, style: const TextStyle(fontSize: 13, color: AppColors.textoPrincipal)),
+              child: Text(nombre, style: TextStyle(fontSize: 13, color: AppColors.textoPrincipal)),
             ),
             if (hecho)
-              const Icon(Icons.check_circle_rounded, size: 20, color: AppColors.exito)
+              Icon(Icons.check_circle_rounded, size: 20, color: AppColors.exito)
             else ...[
-              const _Chip('Pendiente', AppColors.advertencia, AppColors.advertenciaFondo),
+              _Chip('Pendiente', AppColors.advertencia, AppColors.advertenciaFondo),
               if (alPulsar != null)
-                const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textoSecundario),
+                Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textoSecundario),
             ],
           ],
         ),
@@ -232,8 +233,8 @@ class TarjetaCalidadAgua extends StatelessWidget {
       accion: c == null
           ? null
           : (c.conforme
-              ? const _Chip('Conforme', AppColors.exito, AppColors.exitoFondo)
-              : const _Chip('Fuera de rango', AppColors.critico, AppColors.criticoFondo)),
+              ? _Chip('Conforme', AppColors.exito, AppColors.exitoFondo)
+              : _Chip('Fuera de rango', AppColors.critico, AppColors.criticoFondo)),
       child: c == null
           ? EstadoVacioInicio(alRegistrar: alRegistrar)
           : Column(
@@ -249,7 +250,7 @@ class TarjetaCalidadAgua extends StatelessWidget {
                 const SizedBox(height: 10),
                 Text(
                   'DO-F-070 · ${_cuando(c.registro.fecha, c.registro.hora)} · ${c.registro.responsableNombre}',
-                  style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+                  style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
                 ),
               ],
             ),
@@ -273,7 +274,7 @@ class _ValorParametro extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(nombre, style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
+        Text(nombre, style: TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
         const SizedBox(height: 2),
         Text.rich(
           TextSpan(
@@ -283,7 +284,7 @@ class _ValorParametro extends StatelessWidget {
               if (v != null && unidad.isNotEmpty)
                 TextSpan(
                   text: ' $unidad',
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w400, color: AppColors.textoSecundario),
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w400, color: AppColors.textoSecundario),
                 ),
             ],
           ),
@@ -316,7 +317,7 @@ class TarjetaTendenciaCloro extends StatelessWidget {
               children: [
                 Text(
                   'Últimos ${puntos.length} registros DO-F-070 · banda permitida ${_num.format(min)}–${_num.format(max)} mg/L',
-                  style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+                  style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
                 ),
                 const SizedBox(height: 12),
                 SizedBox(height: 110, child: _grafica(min, max)),
@@ -352,7 +353,7 @@ class TarjetaTendenciaCloro extends StatelessWidget {
               reservedSize: 28,
               getTitlesWidget: (v, meta) => (v == meta.min || v == meta.max)
                   ? const SizedBox.shrink()
-                  : Text(_num.format(v), style: const TextStyle(fontSize: 9, color: AppColors.textoSecundario)),
+                  : Text(_num.format(v), style: TextStyle(fontSize: 9, color: AppColors.textoSecundario)),
             ),
           ),
           bottomTitles: AxisTitles(
@@ -365,7 +366,7 @@ class TarjetaTendenciaCloro extends StatelessWidget {
                 if (i < 0 || i >= puntos.length || v != i.toDouble()) return const SizedBox.shrink();
                 return Text(
                   DateFormat('dd/MM').format(puntos[i].momento),
-                  style: const TextStyle(fontSize: 9, color: AppColors.textoSecundario),
+                  style: TextStyle(fontSize: 9, color: AppColors.textoSecundario),
                 );
               },
             ),
@@ -433,9 +434,9 @@ class TarjetaCaudalQuebrada extends StatelessWidget {
                   children: [
                     Text(
                       _num2.format(c.ultimo.caudalLS),
-                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
+                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
                     ),
-                    const Text(' L/s', style: TextStyle(fontSize: 12, color: AppColors.textoSecundario)),
+                    Text(' L/s', style: TextStyle(fontSize: 12, color: AppColors.textoSecundario)),
                     const SizedBox(width: 12),
                     if (c.diferenciaLS != null) _Variacion(c.diferenciaLS!),
                   ],
@@ -444,7 +445,7 @@ class TarjetaCaudalQuebrada extends StatelessWidget {
                 Text(
                   'Último aforo · ${_cuando(c.ultimo.fecha, c.ultimo.hora)}'
                   '${c.anterior == null ? ' · primer aforo registrado' : ' · frente al aforo anterior'}',
-                  style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+                  style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
                 ),
               ],
             ),
@@ -468,7 +469,7 @@ class _Variacion extends StatelessWidget {
       children: [
         Icon(icono, size: 14, color: AppColors.azulMarino),
         const SizedBox(width: 2),
-        Text(texto, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.azulMarino)),
+        Text(texto, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.azulMarino)),
       ],
     );
   }
@@ -494,7 +495,7 @@ class TarjetaPerdidasAgua extends StatelessWidget {
       icono: Icons.water_damage_outlined,
       colorIcono: elevada ? AppColors.advertencia : AppColors.azulPrimario,
       alPulsar: j == null ? null : alVerDetalle,
-      accion: elevada ? const _Chip('Pérdida elevada', AppColors.advertencia, AppColors.advertenciaFondo) : null,
+      accion: elevada ? _Chip('Pérdida elevada', AppColors.advertencia, AppColors.advertenciaFondo) : null,
       child: j == null
           ? EstadoVacioInicio(alRegistrar: alRegistrar)
           : Column(
@@ -511,7 +512,7 @@ class TarjetaPerdidasAgua extends StatelessWidget {
                 Text(
                   'Última jornada · ${_cuando(j.fecha, j.hora)}'
                   '${elevada ? ' · supera ${_num.format(ResumenInicio.perdidaElevadaM3)} m³' : ''}',
-                  style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+                  style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
                 ),
               ],
             ),
@@ -522,16 +523,17 @@ class TarjetaPerdidasAgua extends StatelessWidget {
 class _Dato extends StatelessWidget {
   final String etiqueta;
   final String valor;
-  final Color color;
+  final Color? color;
 
-  const _Dato(this.etiqueta, this.valor, {this.color = AppColors.textoPrincipal});
+  const _Dato(this.etiqueta, this.valor, {this.color});
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? AppColors.textoPrincipal;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(etiqueta, style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
+        Text(etiqueta, style: TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
         const SizedBox(height: 2),
         Text(valor, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: color)),
       ],
@@ -575,7 +577,7 @@ class TarjetaAlertasActivas extends StatelessWidget {
                     'Más reciente: ${reciente.titulo}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textoPrincipal),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textoPrincipal),
                   ),
                 ],
               ],
@@ -605,7 +607,7 @@ class _Contador extends StatelessWidget {
               color: cantidad > 0 ? color : AppColors.textoSecundario,
             ),
           ),
-          Text(etiqueta, style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
+          Text(etiqueta, style: TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
         ],
       ),
     );

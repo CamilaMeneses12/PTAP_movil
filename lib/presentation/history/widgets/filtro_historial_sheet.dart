@@ -60,7 +60,7 @@ class _FiltroHistorialSheetState extends State<FiltroHistorialSheet> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
+            colorScheme: ColorScheme.light(
               primary: AppColors.azulInstitucional,
               onPrimary: Colors.white,
               onSurface: AppColors.textoPrincipal,
@@ -134,7 +134,7 @@ class _FiltroHistorialSheetState extends State<FiltroHistorialSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Filtros Avanzados',
                   style: TextStyle(
                     fontSize: 18,
@@ -156,7 +156,7 @@ class _FiltroHistorialSheetState extends State<FiltroHistorialSheet> {
             const SizedBox(height: 8),
 
             // Sección 1: Rango de Fechas
-            const Text(
+            Text(
               'Rango de Fechas',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
@@ -179,7 +179,7 @@ class _FiltroHistorialSheetState extends State<FiltroHistorialSheet> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.calendar_today_outlined,
+                    Icon(Icons.calendar_today_outlined,
                         size: 20, color: AppColors.senaVerde),
                     const SizedBox(width: 12),
                     Expanded(
@@ -237,7 +237,7 @@ class _FiltroHistorialSheetState extends State<FiltroHistorialSheet> {
             const SizedBox(height: 16),
 
             // Sección 2: Filtrar por Operario / Responsable
-            const Text(
+            Text(
               'Operario / Responsable',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
@@ -251,7 +251,7 @@ class _FiltroHistorialSheetState extends State<FiltroHistorialSheet> {
                   ? _usuarioTemp
                   : 'Todos',
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.person_outline, color: AppColors.azulTecnologico),
+                prefixIcon: Icon(Icons.person_outline, color: AppColors.azulTecnologico),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -274,7 +274,7 @@ class _FiltroHistorialSheetState extends State<FiltroHistorialSheet> {
             // Sección 3: Interruptor Solo Alertas
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text(
+              title: Text(
                 'Solo alertas y fuera de norma',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
@@ -282,7 +282,7 @@ class _FiltroHistorialSheetState extends State<FiltroHistorialSheet> {
                   color: AppColors.textoPrincipal,
                 ),
               ),
-              subtitle: const Text(
+              subtitle: Text(
                 'Muestra registros con parámetros fuera de Res. 2115 o pérdidas altas',
                 style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
               ),

@@ -34,20 +34,20 @@ class DetalleAforoCaudalScreen extends StatelessWidget {
               color: AppColors.senaAzul.withAlpha(20),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: AppColors.senaAzul, width: 1.5),
+                side: BorderSide(color: AppColors.senaAzul, width: 1.5),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   children: [
-                    const Text(
+                    Text(
                       'Caudal de la Quebrada La Seca',
                       style: TextStyle(fontSize: 13, color: AppColors.textoSecundario),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       '${aforo.caudalLS.toStringAsFixed(2)} L/s',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
                         color: AppColors.senaAzul,
@@ -56,7 +56,7 @@ class DetalleAforoCaudalScreen extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       '${aforo.caudalM3H.toStringAsFixed(2)} m³/h  •  ${aforo.caudalLH.toStringAsFixed(0)} L/h',
-                      style: const TextStyle(fontSize: 13, color: AppColors.textoSecundario),
+                      style: TextStyle(fontSize: 13, color: AppColors.textoSecundario),
                     ),
                     const Divider(height: 20),
                     Row(
@@ -83,7 +83,7 @@ class DetalleAforoCaudalScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      children: const [
+                      children: [
                         Icon(Icons.straighten, color: AppColors.senaAzul, size: 20),
                         SizedBox(width: 8),
                         Text(
@@ -125,7 +125,7 @@ class DetalleAforoCaudalScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      children: const [
+                      children: [
                         Icon(Icons.timer_outlined, color: AppColors.senaAzul, size: 20),
                         SizedBox(width: 8),
                         Text(
@@ -168,7 +168,7 @@ class DetalleAforoCaudalScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Observaciones del Aforo',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
@@ -209,7 +209,7 @@ class _FilaDato extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(etiqueta, style: const TextStyle(fontSize: 13, color: AppColors.textoSecundario)),
+          Text(etiqueta, style: TextStyle(fontSize: 13, color: AppColors.textoSecundario)),
           Text(
             valor,
             style: TextStyle(

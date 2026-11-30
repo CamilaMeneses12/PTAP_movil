@@ -3,26 +3,30 @@ import '../constants/app_colors.dart';
 
 /// Configuración de tema global unificado para PTAP Monitor – Fiel al Figma
 class AppTheme {
-  static ThemeData get temaClaro {
+  /// Tema con la paleta activa de [AppColors] (clara u oscura, según la preferencia del usuario).
+  static ThemeData get tema {
+    final oscuro = AppColors.esOscuro;
     return ThemeData(
       useMaterial3: true,
+      brightness: oscuro ? Brightness.dark : Brightness.light,
       fontFamily: 'Roboto', // Modern sans-serif default on Flutter/Android
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.azulPrimario,
+        brightness: oscuro ? Brightness.dark : Brightness.light,
         primary: AppColors.azulPrimario,
-        onPrimary: AppColors.blanco,
+        onPrimary: Colors.white,
         secondary: AppColors.turquesa,
-        onSecondary: AppColors.blanco,
+        onSecondary: Colors.white,
         tertiary: AppColors.azulMarino,
         surface: AppColors.blanco,
         onSurface: AppColors.textoPrincipal,
         error: AppColors.critico,
-        onError: AppColors.blanco,
+        onError: Colors.white,
       ),
       scaffoldBackgroundColor: AppColors.fondoGeneral,
 
       // Tipografía institucional de alta legibilidad
-      textTheme: const TextTheme(
+      textTheme: TextTheme(
         headlineLarge: TextStyle(
           color: AppColors.textoPrincipal,
           fontSize: 24,
@@ -62,7 +66,7 @@ class AppTheme {
       ),
 
       // Barra superior institucional
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.fondoGeneral,
         foregroundColor: AppColors.textoPrincipal,
         elevation: 0,
@@ -80,7 +84,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.azulPrimario,
-          foregroundColor: AppColors.blanco,
+          foregroundColor: Colors.white,
           elevation: 0,
           minimumSize: const Size.fromHeight(48),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -100,7 +104,7 @@ class AppTheme {
           foregroundColor: AppColors.azulPrimario,
           minimumSize: const Size.fromHeight(48),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          side: const BorderSide(color: AppColors.bordes, width: 1.2),
+          side: BorderSide(color: AppColors.bordes, width: 1.2),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -129,25 +133,25 @@ class AppTheme {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.bordes, width: 1.2),
+          borderSide: BorderSide(color: AppColors.bordes, width: 1.2),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.bordes, width: 1.2),
+          borderSide: BorderSide(color: AppColors.bordes, width: 1.2),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.azulPrimario, width: 1.6),
+          borderSide: BorderSide(color: AppColors.azulPrimario, width: 1.6),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.critico, width: 1.2),
+          borderSide: BorderSide(color: AppColors.critico, width: 1.2),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.critico, width: 1.6),
+          borderSide: BorderSide(color: AppColors.critico, width: 1.6),
         ),
-        labelStyle: const TextStyle(
+        labelStyle: TextStyle(
           fontSize: 14,
           color: AppColors.textoSecundario,
         ),
@@ -164,21 +168,21 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.bordes, width: 1.0),
+          side: BorderSide(color: AppColors.bordes, width: 1.0),
         ),
       ),
 
       // Divisores sutiles
-      dividerTheme: const DividerThemeData(
+      dividerTheme: DividerThemeData(
         color: AppColors.bordes,
         thickness: 1,
         space: 24,
       ),
 
       // Floating Action Button
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AppColors.azulPrimario,
-        foregroundColor: AppColors.blanco,
+        foregroundColor: Colors.white,
         elevation: 3,
       ),
     );

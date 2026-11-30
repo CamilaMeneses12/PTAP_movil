@@ -23,7 +23,7 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
       backgroundColor: AppColors.fondoGeneral,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.textoPrincipal),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.textoPrincipal),
           onPressed: () => context.pop(),
         ),
         title: const Text('Configuración'),
@@ -32,7 +32,7 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
         padding: const EdgeInsets.all(20),
         children: [
           // Sección 1: Conectividad y Sincronización
-          const Text(
+          Text(
             'CONECTIVIDAD Y BASE DE DATOS',
             style: TextStyle(
               fontSize: 12,
@@ -46,7 +46,7 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: AppColors.bordes, width: 1.2),
+              side: BorderSide(color: AppColors.bordes, width: 1.2),
             ),
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -79,7 +79,7 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
                               conectado
                                   ? 'Sincronización en tiempo real habilitada con PostgreSQL.'
                                   : 'Los datos se gestionan en memoria y archivos locales.',
-                              style: const TextStyle(fontSize: 12, color: AppColors.textoSecundario),
+                              style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
                             ),
                           ],
                         ),
@@ -93,7 +93,7 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
           const SizedBox(height: 24),
 
           // Sección 2: Preferencias de Operación en Campo
-          const Text(
+          Text(
             'PREFERENCIAS DE OPERACIÓN EN CAMPO',
             style: TextStyle(
               fontSize: 12,
@@ -107,14 +107,14 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: AppColors.bordes, width: 1.2),
+              side: BorderSide(color: AppColors.bordes, width: 1.2),
             ),
             child: Column(
               children: [
                 SwitchListTile(
                   activeThumbColor: AppColors.azulInstitucional,
                   title: const Text('Alertas visuales normativas', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                  subtitle: const Text('Resaltar parámetros fuera de la Resolución 2115', style: TextStyle(fontSize: 12, color: AppColors.textoSecundario)),
+                  subtitle: Text('Resaltar parámetros fuera de la Resolución 2115', style: TextStyle(fontSize: 12, color: AppColors.textoSecundario)),
                   value: _alertasSonoras,
                   onChanged: (val) => setState(() => _alertasSonoras = val),
                 ),
@@ -122,7 +122,7 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
                 SwitchListTile(
                   activeThumbColor: AppColors.azulInstitucional,
                   title: const Text('Precarga de lecturas anteriores', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                  subtitle: const Text('Rellenar automáticamente la última lectura tomada en medidores', style: TextStyle(fontSize: 12, color: AppColors.textoSecundario)),
+                  subtitle: Text('Rellenar automáticamente la última lectura tomada en medidores', style: TextStyle(fontSize: 12, color: AppColors.textoSecundario)),
                   value: _precargaMedidores,
                   onChanged: (val) => setState(() => _precargaMedidores = val),
                 ),
@@ -132,7 +132,7 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
           const SizedBox(height: 24),
 
           // Sección 3: Información de la Aplicación
-          const Text(
+          Text(
             'INFORMACIÓN DEL SISTEMA',
             style: TextStyle(
               fontSize: 12,
@@ -146,9 +146,9 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: AppColors.bordes, width: 1.2),
+              side: BorderSide(color: AppColors.bordes, width: 1.2),
             ),
-            child: const Column(
+            child: Column(
               children: [
                 ListTile(
                   leading: Icon(Icons.info_outline, color: AppColors.azulInstitucional),

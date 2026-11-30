@@ -24,7 +24,7 @@ class ListaFisicoquimicosScreen extends StatelessWidget {
       backgroundColor: AppColors.fondoGeneral,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.textoPrincipal),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.textoPrincipal),
           onPressed: () => context.pop(),
         ),
         title: const Text(AppStrings.moduloFisicoquimicos),
@@ -45,7 +45,7 @@ class ListaFisicoquimicosScreen extends StatelessWidget {
                             color: Colors.grey.shade400,
                           ),
                           const SizedBox(height: 16),
-                          const Text(
+                          Text(
                             'No hay registros fisicoquímicos aún.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
@@ -60,7 +60,7 @@ class ListaFisicoquimicosScreen extends StatelessWidget {
                                 ? 'Presiona el botón (+) para diligenciar el formato DO-F-070.'
                                 : 'Actualmente no hay mediciones para consultar.',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               color: AppColors.textoSecundario,
                             ),
@@ -105,7 +105,7 @@ class ListaFisicoquimicosScreen extends StatelessWidget {
                                       children: [
                                         Row(
                                           children: [
-                                            const Icon(
+                                            Icon(
                                               Icons.calendar_today_outlined,
                                               size: 16,
                                               color: AppColors.senaAzul,
@@ -113,7 +113,7 @@ class ListaFisicoquimicosScreen extends StatelessWidget {
                                             const SizedBox(width: 6),
                                             Text(
                                               formatoFecha.format(reg.fecha),
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontWeight: FontWeight.bold,
                                                 fontSize: 15,
                                                 color: AppColors.textoPrincipal,
@@ -122,7 +122,7 @@ class ListaFisicoquimicosScreen extends StatelessWidget {
                                             const SizedBox(width: 8),
                                             Text(
                                               reg.hora,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 13,
                                                 color: AppColors.textoSecundario,
                                               ),
@@ -220,14 +220,14 @@ class ListaFisicoquimicosScreen extends StatelessWidget {
                                       children: [
                                         Text(
                                           'Resp: ${reg.responsableNombre}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 12,
                                             color: AppColors.textoSecundario,
                                           ),
                                         ),
                                         Text(
                                           '${reg.puntosControl.length} puntos de red',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 12,
                                             color: AppColors.senaAzul,
                                             fontWeight: FontWeight.w600,
@@ -274,7 +274,7 @@ class _DatoResumen extends StatelessWidget {
       children: [
         Text(
           etiqueta,
-          style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+          style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
         ),
         const SizedBox(height: 2),
         Text(

@@ -30,7 +30,7 @@ class FilaRegistro extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: colorFondo,
-        border: const Border(
+        border: Border(
           bottom: BorderSide(color: AppColors.bordes, width: 0.8),
         ),
       ),
@@ -126,14 +126,14 @@ class FilaRegistro extends StatelessWidget {
               children: [
                 Container(
                   padding: const EdgeInsets.all(8),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.criticoFondo,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.warning_rounded, color: AppColors.critico, size: 22),
+                  child: Icon(Icons.warning_rounded, color: AppColors.critico, size: 22),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Registro con Parámetro Fuera de Rango',
                     style: TextStyle(
@@ -148,7 +148,7 @@ class FilaRegistro extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               'Fecha: $fecha - Hora: $hora',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textoSecundario,
@@ -164,7 +164,7 @@ class FilaRegistro extends StatelessWidget {
               ),
               child: Text(
                 mensajeExplicativo ?? 'Uno o más parámetros superaron los límites normativos permitidos.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: AppColors.critico,
                   height: 1.4,

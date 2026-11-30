@@ -15,7 +15,7 @@ class AvisoSincronizacion extends StatelessWidget {
     if (sync == null) return const SizedBox.shrink();
 
     if (sync.modoLocal) {
-      return const _Caja(
+      return _Caja(
         color: AppColors.informacion,
         fondo: AppColors.informacionFondo,
         icono: Icons.phone_android_rounded,
@@ -78,7 +78,7 @@ class _Caja extends StatelessWidget {
                     detalle!,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 10, color: AppColors.textoSecundario),
+                    style: TextStyle(fontSize: 10, color: AppColors.textoSecundario),
                   ),
               ],
             ),

@@ -143,7 +143,7 @@ class _MonitoreoScreenState extends State<MonitoreoScreen> {
         backgroundColor: AppColors.fondoGeneral,
         elevation: 0,
         centerTitle: false,
-        title: const Column(
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -163,7 +163,7 @@ class _MonitoreoScreenState extends State<MonitoreoScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.azulMarino, size: 22),
+            icon: Icon(Icons.refresh_rounded, color: AppColors.azulMarino, size: 22),
             tooltip: 'Actualizar',
             onPressed: () {
               caudal.cargarAforos();
@@ -227,12 +227,12 @@ class _MonitoreoScreenState extends State<MonitoreoScreen> {
 
             const SizedBox(height: 16),
 
-            const Text(
+            Text(
               'Etapas del proceso',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Valores del último aforo y del último registro DO-F-070',
               style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
             ),
@@ -316,23 +316,23 @@ class _TarjetaGrafica extends StatelessWidget {
         children: [
           Text(
             vista.titulo,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
           ),
           const SizedBox(height: 2),
-          Text(vista.subtitulo, style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
+          Text(vista.subtitulo, style: TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
           const SizedBox(height: 12),
           if (puntos.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Center(
-                child: Text(vista.textoVacio, style: const TextStyle(fontSize: 13, color: AppColors.textoSecundario)),
+                child: Text(vista.textoVacio, style: TextStyle(fontSize: 13, color: AppColors.textoSecundario)),
               ),
             )
           else ...[
             Text.rich(
               TextSpan(
                 text: 'Último ',
-                style: const TextStyle(fontSize: 12, color: AppColors.textoSecundario),
+                style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
                 children: [
                   TextSpan(
                     text: _num.format(puntos.last.valor),
@@ -349,7 +349,7 @@ class _TarjetaGrafica extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               vista.textoRango,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textoSecundario),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textoSecundario),
             ),
             const SizedBox(height: 16),
             SizedBox(height: 170, child: _grafica(u)),
@@ -375,7 +375,7 @@ class _TarjetaGrafica extends StatelessWidget {
         gridData: FlGridData(
           show: true,
           drawVerticalLine: false,
-          getDrawingHorizontalLine: (_) => const FlLine(color: AppColors.bordes, strokeWidth: 0.8),
+          getDrawingHorizontalLine: (_) => FlLine(color: AppColors.bordes, strokeWidth: 0.8),
         ),
         rangeAnnotations: RangeAnnotations(
           horizontalRangeAnnotations: [
@@ -406,7 +406,7 @@ class _TarjetaGrafica extends StatelessWidget {
               reservedSize: 34,
               getTitlesWidget: (value, meta) => (value == meta.min || value == meta.max)
                   ? const SizedBox.shrink()
-                  : Text(_num.format(value), style: const TextStyle(fontSize: 9, color: AppColors.textoSecundario)),
+                  : Text(_num.format(value), style: TextStyle(fontSize: 9, color: AppColors.textoSecundario)),
             ),
           ),
           rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
@@ -423,7 +423,7 @@ class _TarjetaGrafica extends StatelessWidget {
                 if (i != ultimo && (i % paso != 0 || ultimo - i < paso / 2)) return const SizedBox.shrink();
                 return Text(
                   DateFormat('dd/MM').format(puntos[i].momento),
-                  style: const TextStyle(fontSize: 9, color: AppColors.textoSecundario),
+                  style: TextStyle(fontSize: 9, color: AppColors.textoSecundario),
                 );
               },
             ),
@@ -525,7 +525,7 @@ class _MiniEstadistica extends StatelessWidget {
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 10, color: AppColors.textoSecundario),
+          style: TextStyle(fontSize: 10, color: AppColors.textoSecundario),
         ),
         const SizedBox(height: 1),
         Text(
@@ -569,11 +569,11 @@ class _ItemEtapaProceso extends StatelessWidget {
           Container(
             width: 26,
             height: 26,
-            decoration: const BoxDecoration(color: AppColors.azulClaro, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: AppColors.azulClaro, shape: BoxShape.circle),
             alignment: Alignment.center,
             child: Text(
               numero,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.azulMarino),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.azulMarino),
             ),
           ),
           const SizedBox(width: 12),
@@ -583,10 +583,10 @@ class _ItemEtapaProceso extends StatelessWidget {
               children: [
                 Text(
                   nombre,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textoPrincipal),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textoPrincipal),
                 ),
                 const SizedBox(height: 1),
-                Text(detalle, style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
+                Text(detalle, style: TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
               ],
             ),
           ),

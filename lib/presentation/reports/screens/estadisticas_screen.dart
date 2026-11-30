@@ -185,7 +185,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
         backgroundColor: AppColors.fondoGeneral,
         elevation: 0,
         centerTitle: false,
-        title: const Column(
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -209,7 +209,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.file_download_outlined,
               color: AppColors.azulMarino,
               size: 22,
@@ -258,7 +258,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
               children: [
                 IconButton(
                   tooltip: 'Periodo anterior',
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.chevron_left_rounded,
                     size: 22,
                     color: AppColors.azulMarino,
@@ -280,7 +280,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.calendar_today_outlined,
                           size: 13,
                           color: AppColors.azulPrimario,
@@ -291,7 +291,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                             _etiquetaPeriodo(inicio),
                             key: const Key('etiqueta_periodo'),
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textoPrincipal,
@@ -408,7 +408,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                       ? 'Tratamiento por hora'
                       : 'Tratamiento diario',
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textoPrincipal,
@@ -421,7 +421,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                   const SizedBox(width: 4),
                   Text(
                     'Meta ${_f0.format(meta)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
                       color: AppColors.turquesa,
@@ -436,7 +436,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
             _filtroTemporal == 0
                 ? 'Volumen captado por hora · m³'
                 : 'Volumen captado por día · m³',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               color: AppColors.textoSecundario,
             ),
@@ -493,7 +493,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                             : _f0.format(value);
                         return Text(
                           texto,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 9,
                             color: AppColors.textoSecundario,
                           ),
@@ -531,7 +531,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                   show: true,
                   drawVerticalLine: false,
                   getDrawingHorizontalLine: (val) =>
-                      const FlLine(color: AppColors.bordes, strokeWidth: 0.8),
+                      FlLine(color: AppColors.bordes, strokeWidth: 0.8),
                 ),
                 borderData: FlBorderData(show: false),
                 barGroups: [
@@ -565,7 +565,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.info_outline_rounded,
                   size: 15,
                   color: AppColors.informacion,
@@ -574,7 +574,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                 Expanded(
                   child: Text(
                     nota,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       color: AppColors.informacion,
                       height: 1.3,
@@ -625,7 +625,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
         children: [
           Text(
             titulo,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: AppColors.textoPrincipal,
@@ -634,7 +634,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
           const SizedBox(height: 2),
           Text(
             subtitulo,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               color: AppColors.textoSecundario,
             ),
@@ -699,7 +699,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                         }
                         return Text(
                           puntos[i].etiqueta,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 9,
                             color: AppColors.textoSecundario,
                           ),
@@ -812,7 +812,7 @@ class _MiniCardKpi extends StatelessWidget {
         children: [
           Text(
             titulo,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               color: AppColors.textoSecundario,
             ),
@@ -829,7 +829,7 @@ class _MiniCardKpi extends StatelessWidget {
               children: [
                 Text(
                   valor,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textoPrincipal,
@@ -838,7 +838,7 @@ class _MiniCardKpi extends StatelessWidget {
                 const SizedBox(width: 2),
                 Text(
                   unidad,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
                     color: AppColors.textoSecundario,
                   ),
@@ -880,14 +880,14 @@ class _ItemEvolucion extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 10,
             color: AppColors.textoSecundario,
           ),
         ),
         Text(
           valor,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
             color: AppColors.textoPrincipal,

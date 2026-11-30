@@ -21,7 +21,7 @@ class DashboardScreen extends StatelessWidget {
       backgroundColor: AppColors.fondoGeneral,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.textoPrincipal),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.textoPrincipal),
           onPressed: () => context.pop(),
         ),
         title: const Text('Dashboard de Módulos'),
@@ -48,14 +48,14 @@ class DashboardScreen extends StatelessWidget {
                       color: AppColors.azulClaro,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.apps, color: AppColors.azulInstitucional, size: 26),
+                    child: Icon(Icons.apps, color: AppColors.azulInstitucional, size: 26),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Módulos del Sistema',
                           style: TextStyle(
                             fontSize: 16,
@@ -70,7 +70,7 @@ class DashboardScreen extends StatelessWidget {
                               : puedeRegistrar
                                   ? 'Módulos operativos de captura y balance'
                                   : 'Módulos de auditoría y consulta (SIGA)',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: AppColors.textoSecundario,
                           ),
@@ -182,7 +182,7 @@ class _TarjetaModuloModerna extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.bordes, width: 1.2),
+        side: BorderSide(color: AppColors.bordes, width: 1.2),
       ),
       child: InkWell(
         onTap: onTap,
@@ -217,7 +217,7 @@ class _TarjetaModuloModerna extends StatelessWidget {
                 children: [
                   Text(
                     titulo,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textoPrincipal,
@@ -228,7 +228,7 @@ class _TarjetaModuloModerna extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     descripcion,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       color: AppColors.textoSecundario,
                       height: 1.25,

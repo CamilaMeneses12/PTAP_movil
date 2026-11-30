@@ -24,7 +24,7 @@ class ListaJornadasMedidoresScreen extends StatelessWidget {
       backgroundColor: AppColors.fondoGeneral,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.textoPrincipal),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.textoPrincipal),
           onPressed: () => context.pop(),
         ),
         title: const Text(AppStrings.moduloMedidores),
@@ -45,7 +45,7 @@ class ListaJornadasMedidoresScreen extends StatelessWidget {
                             color: Colors.grey.shade400,
                           ),
                           const SizedBox(height: 16),
-                          const Text(
+                          Text(
                             'No hay jornadas de medidores registradas.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
@@ -60,7 +60,7 @@ class ListaJornadasMedidoresScreen extends StatelessWidget {
                                 ? 'Presiona el botón (+) para ingresar las lecturas de los medidores.'
                                 : 'Actualmente no hay jornadas disponibles para consultar.',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               color: AppColors.textoSecundario,
                             ),
@@ -97,7 +97,7 @@ class ListaJornadasMedidoresScreen extends StatelessWidget {
                                       children: [
                                         Row(
                                           children: [
-                                            const Icon(
+                                            Icon(
                                               Icons.calendar_today_outlined,
                                               size: 16,
                                               color: AppColors.senaAzul,
@@ -105,7 +105,7 @@ class ListaJornadasMedidoresScreen extends StatelessWidget {
                                             const SizedBox(width: 6),
                                             Text(
                                               formatoFecha.format(j.fecha),
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontWeight: FontWeight.bold,
                                                 fontSize: 15,
                                                 color: AppColors.textoPrincipal,
@@ -114,7 +114,7 @@ class ListaJornadasMedidoresScreen extends StatelessWidget {
                                             const SizedBox(width: 8),
                                             Text(
                                               j.hora,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 13,
                                                 color: AppColors.textoSecundario,
                                               ),
@@ -184,14 +184,14 @@ class ListaJornadasMedidoresScreen extends StatelessWidget {
                                       children: [
                                         Text(
                                           'Lector: ${j.responsableLectura}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 12,
                                             color: AppColors.textoSecundario,
                                           ),
                                         ),
                                         Text(
                                           '${j.lecturas.length} medidores',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 12,
                                             color: AppColors.senaVerde,
                                             fontWeight: FontWeight.bold,
@@ -238,7 +238,7 @@ class _DatoConsumo extends StatelessWidget {
       children: [
         Text(
           etiqueta,
-          style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+          style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
         ),
         const SizedBox(height: 2),
         Text(

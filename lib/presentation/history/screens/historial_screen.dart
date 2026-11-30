@@ -178,7 +178,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
         backgroundColor: AppColors.fondoGeneral,
         elevation: 0,
         centerTitle: false,
-        title: const Column(
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -215,7 +215,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
           ),
           IconButton(
             tooltip: 'Descargar / Exportar',
-            icon: const Icon(
+            icon: Icon(
               Icons.file_download_outlined,
               color: AppColors.azulMarino,
               size: 22,
@@ -247,11 +247,11 @@ class _HistorialScreenState extends State<HistorialScreen> {
                         controller: _busquedaController,
                         decoration: InputDecoration(
                           hintText: 'Buscar por fecha u hora...',
-                          hintStyle: const TextStyle(
+                          hintStyle: TextStyle(
                             fontSize: 13,
                             color: AppColors.textoSecundario,
                           ),
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.search_rounded,
                             size: 20,
                             color: AppColors.textoSecundario,
@@ -290,7 +290,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.tune_rounded,
                         size: 20,
                         color: AppColors.blanco,
@@ -387,7 +387,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
                           : 'Registros de la planta · ${_textoPeriodo.split(' · ').first}',
                       key: const Key('texto_periodo'),
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         color: AppColors.textoSecundario,
                         fontWeight: FontWeight.w500,
@@ -398,7 +398,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
                     _vistaTablaCaudal
                         ? '${_registrosFiltrados.length} registros'
                         : '${provider.itemsFiltrados.length} registros',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       color: AppColors.textoSecundario,
                       fontWeight: FontWeight.w600,
@@ -470,7 +470,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               color: AppColors.fondoGeneral,
-              child: const Row(
+              child: Row(
                 children: [
                   Expanded(
                     flex: 3,
@@ -522,7 +522,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
                               ? 'No hubo horas con caudal fuera de rango en este periodo.'
                               : 'No hay registros que coincidan con la búsqueda.',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             color: AppColors.textoSecundario,
                           ),
@@ -548,7 +548,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
             // Pie de tabla con leyenda y total
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.blanco,
                 border: Border(
                   top: BorderSide(color: AppColors.bordes, width: 0.8),
@@ -565,13 +565,13 @@ class _HistorialScreenState extends State<HistorialScreen> {
                             Container(
                               width: 8,
                               height: 8,
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 color: AppColors.critico,
                                 shape: BoxShape.circle,
                               ),
                             ),
                             const SizedBox(width: 6),
-                            const Flexible(
+                            Flexible(
                               child: Text(
                                 'Registro fuera de rango',
                                 overflow: TextOverflow.ellipsis,
@@ -586,7 +586,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
                       ),
                       Text(
                         'Total: ${NumberFormat('#,##0', 'es_CO').format(registros.fold(0.0, (t, r) => t + r.volumen))} m³',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textoPrincipal,
@@ -621,7 +621,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
     }
     final items = provider.itemsFiltrados;
     if (items.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
           'No se encontraron registros con los filtros seleccionados',
           style: TextStyle(fontSize: 13, color: AppColors.textoSecundario),
@@ -651,7 +651,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Seleccionar Tipo de Registro',
               style: TextStyle(
                 fontSize: 16,
@@ -661,7 +661,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
             ),
             const SizedBox(height: 16),
             ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.science_outlined,
                 color: AppColors.azulPrimario,
               ),
@@ -673,7 +673,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.speed_outlined,
                 color: AppColors.turquesa,
               ),
@@ -685,7 +685,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.water_outlined,
                 color: AppColors.azulMarino,
               ),
@@ -736,7 +736,7 @@ class _ChipFiltroFigma extends StatelessWidget {
               Container(
                 width: 6,
                 height: 6,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.critico,
                   shape: BoxShape.circle,
                 ),
@@ -790,7 +790,7 @@ class _BotonAccesoModulo extends StatelessWidget {
             Flexible(
               child: Text(
                 titulo,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
                   color: AppColors.azulMarino,

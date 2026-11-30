@@ -26,7 +26,7 @@ class AdminDashboardScreen extends StatelessWidget {
             onPressed: () => Navigator.of(context).pop(),
           ),
           title: const Text('Administración PTAP', style: TextStyle(color: Colors.white)),
-          bottom: const TabBar(
+          bottom: TabBar(
             indicatorColor: AppColors.turquesa,
             labelColor: Colors.white,
             unselectedLabelColor: Color(0xFFB0C7D8),
@@ -66,7 +66,7 @@ class _PestanaUsuarios extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Selecciona el rol asignado en la planta:',
                 style: TextStyle(fontSize: 13, color: AppColors.textoSecundario),
               ),
@@ -172,7 +172,7 @@ class _PestanaUsuarios extends StatelessWidget {
                       ),
                       Text(
                         u.correo,
-                        style: const TextStyle(fontSize: 12, color: AppColors.textoSecundario),
+                        style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
                       ),
                       const SizedBox(height: 6),
                       Container(
@@ -195,7 +195,7 @@ class _PestanaUsuarios extends StatelessWidget {
                 ),
                 IconButton(
                   tooltip: 'Cambiar rol',
-                  icon: const Icon(Icons.manage_accounts_outlined, color: AppColors.azulMarino),
+                  icon: Icon(Icons.manage_accounts_outlined, color: AppColors.azulMarino),
                   onPressed: () => _abrirDialogoCambiarRol(context, u),
                 ),
                 Switch(
@@ -227,7 +227,7 @@ class _PestanaMedidores extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(14),
           color: AppColors.azulClaro,
-          child: const Row(
+          child: Row(
             children: [
               Icon(Icons.info_outline, size: 20, color: AppColors.azulInstitucional),
               SizedBox(width: 10),
@@ -304,7 +304,7 @@ class _PestanaParametros extends StatelessWidget {
           children: [
             Text(
               'Unidad: ${parametro.unidad}\nReferencia: ${parametro.normaReferencia}',
-              style: const TextStyle(fontSize: 12, color: AppColors.textoSecundario),
+              style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
             ),
             const SizedBox(height: 14),
             Row(
@@ -369,7 +369,7 @@ class _PestanaParametros extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(14),
           color: AppColors.alerta.withAlpha(20),
-          child: const Row(
+          child: Row(
             children: [
               Icon(Icons.warning_amber_rounded, size: 20, color: AppColors.alerta),
               SizedBox(width: 10),
@@ -393,10 +393,10 @@ class _PestanaParametros extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 10),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
-                  side: const BorderSide(color: AppColors.bordes),
+                  side: BorderSide(color: AppColors.bordes),
                 ),
                 child: ListTile(
-                  leading: const CircleAvatar(
+                  leading: CircleAvatar(
                     backgroundColor: AppColors.azulMarino,
                     foregroundColor: Colors.white,
                     child: Icon(Icons.science, size: 20),
@@ -410,7 +410,7 @@ class _PestanaParametros extends StatelessWidget {
                     style: const TextStyle(fontSize: 12),
                   ),
                   trailing: IconButton(
-                    icon: const Icon(Icons.edit_outlined, color: AppColors.azulTecnologico),
+                    icon: Icon(Icons.edit_outlined, color: AppColors.azulTecnologico),
                     onPressed: () => _abrirDialogoEditarRango(context, p),
                   ),
                 ),

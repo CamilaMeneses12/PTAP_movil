@@ -39,12 +39,12 @@ class _AlertasScreenState extends State<AlertasScreen> with SingleTickerProvider
         backgroundColor: AppColors.fondoGeneral,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.textoPrincipal),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.textoPrincipal),
           onPressed: () => context.pop(),
         ),
         title: Column(
           children: [
-            const Text(
+            Text(
               'Alertas',
               style: TextStyle(
                 fontSize: 18,
@@ -54,7 +54,7 @@ class _AlertasScreenState extends State<AlertasScreen> with SingleTickerProvider
             ),
             Text(
               '${alertasProv.activasCount} activas · ${alertasProv.historial.length} resueltas',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 color: AppColors.textoSecundario,
                 fontWeight: FontWeight.w400,
@@ -74,7 +74,7 @@ class _AlertasScreenState extends State<AlertasScreen> with SingleTickerProvider
                 ),
               );
             },
-            child: const Text(
+            child: Text(
               'Marcar leídas',
               style: TextStyle(
                 fontSize: 12,
@@ -252,7 +252,7 @@ class _ListaAlertasAgrupadas extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               esHistorial ? 'No hay alertas en el historial' : 'No hay alertas activas en este momento',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textoSecundario,
@@ -270,7 +270,7 @@ class _ListaAlertasAgrupadas extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       children: [
         if (alertasHoy.isNotEmpty) ...[
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(left: 4, bottom: 8, top: 4),
             child: Text(
               'HOY',
@@ -293,7 +293,7 @@ class _ListaAlertasAgrupadas extends StatelessWidget {
           ),
         ],
         if (alertasAyer.isNotEmpty) ...[
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(left: 4, bottom: 8, top: 12),
             child: Text(
               'AYER',

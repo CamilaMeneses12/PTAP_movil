@@ -103,7 +103,7 @@ class _AsistenteScreenState extends State<AsistenteScreen> {
                         ? 'Groq conectado · ${GroqService.modelo} · necesita internet'
                         : 'Falta la clave de la API de Groq',
                     key: const Key('estado_groq'),
-                    style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+                    style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
                   ),
                 ),
               ],
@@ -234,14 +234,14 @@ class _TarjetaClaveState extends State<_TarjetaClave> {
               TextButton(
                 key: const Key('quitar_clave'),
                 onPressed: a.borrarClave,
-                child: const Text('Quitar clave', style: TextStyle(color: AppColors.critico)),
+                child: Text('Quitar clave', style: TextStyle(color: AppColors.critico)),
               ),
               const SizedBox(width: 4),
               OutlinedButton(onPressed: () => setState(() => _cambiando = true), child: const Text('Cambiar clave')),
             ],
           ),
         ] else ...[
-          const Text(
+          Text(
             '1. Entre a console.groq.com y cree una cuenta gratuita (con Google o su correo).\n'
             '2. En "API Keys" toque "Create API Key" y copie la clave (empieza por "gsk_").\n'
             '3. Péguela aquí. Se guarda cifrada solo en este celular.\n'
@@ -269,7 +269,7 @@ class _TarjetaClaveState extends State<_TarjetaClave> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(_error!, key: const Key('error_clave'), style: const TextStyle(fontSize: 12, color: AppColors.critico)),
+              child: Text(_error!, key: const Key('error_clave'), style: TextStyle(fontSize: 12, color: AppColors.critico)),
             ),
           const SizedBox(height: 8),
           Row(
@@ -296,7 +296,7 @@ class _Bienvenida extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Padding(
         padding: EdgeInsets.all(28),
         child: Column(
@@ -341,7 +341,7 @@ class _Burbuja extends StatelessWidget {
           border: propio ? null : Border.all(color: AppColors.bordes),
         ),
         child: mensaje.escribiendo && mensaje.texto.isEmpty
-            ? const Text('Pensando…', style: TextStyle(fontSize: 13, color: AppColors.textoSecundario, fontStyle: FontStyle.italic))
+            ? Text('Pensando…', style: TextStyle(fontSize: 13, color: AppColors.textoSecundario, fontStyle: FontStyle.italic))
             : SelectableText(mensaje.texto, style: TextStyle(fontSize: 14, color: tinta, height: 1.35)),
       ),
     );

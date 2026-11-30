@@ -90,6 +90,7 @@ class PerfilOperarioView extends StatelessWidget {
         const TituloSeccionPerfil('Preferencias'),
         const TarjetaSeccionPerfil(
           hijos: [
+            SelectorTemaPerfil(),
             SwitchPreferenciaPerfil(
               clave: PreferenciasProvider.notificacionesPush,
               titulo: 'Notificaciones push',
@@ -131,7 +132,7 @@ class _FilaTarea extends StatelessWidget {
       ),
       title: Text(titulo, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
       trailing: hecho
-          ? const Text('Hecho', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.exito))
+          ? Text('Hecho', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.exito))
           : TextButton(
               onPressed: () => context.push(ruta),
               child: const Text('Registrar'),

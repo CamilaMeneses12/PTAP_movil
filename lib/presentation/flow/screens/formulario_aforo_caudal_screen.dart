@@ -113,7 +113,7 @@ class _FormularioAforoCaudalScreenState
     final resultado = _calcularCaudalVivo();
     if (resultado == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Verifique el ancho, la distancia, los tiempos (> 0) y el factor K (0,60 a 0,95).'),
           backgroundColor: AppColors.error,
         ),
@@ -232,7 +232,7 @@ class _FormularioAforoCaudalScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         '1. Fecha y Hora de Medición',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
@@ -285,7 +285,7 @@ class _FormularioAforoCaudalScreenState
                 color: AppColors.aguaPrimario.withAlpha(15),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
-                  side: const BorderSide(color: AppColors.aguaPrimario, width: 1.5),
+                  side: BorderSide(color: AppColors.aguaPrimario, width: 1.5),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
@@ -295,7 +295,7 @@ class _FormularioAforoCaudalScreenState
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
-                            children: const [
+                            children: [
                               Icon(Icons.water, color: AppColors.aguaPrimario),
                               SizedBox(width: 8),
                               Text(
@@ -314,7 +314,7 @@ class _FormularioAforoCaudalScreenState
                               color: AppColors.senaVerde.withAlpha(25),
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Método Flotador',
                               style: TextStyle(
                                 fontSize: 11,
@@ -391,7 +391,7 @@ class _FormularioAforoCaudalScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        children: const [
+                        children: [
                           Icon(Icons.straighten, color: AppColors.senaAzul, size: 20),
                           SizedBox(width: 8),
                           Text(
@@ -478,7 +478,7 @@ class _FormularioAforoCaudalScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        children: const [
+                        children: [
                           Icon(Icons.timer_outlined, color: AppColors.senaAzul, size: 20),
                           SizedBox(width: 8),
                           Text(
@@ -581,7 +581,7 @@ class _FormularioAforoCaudalScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Observaciones del Aforo',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
@@ -642,7 +642,7 @@ class _DatoCalculado extends StatelessWidget {
         Text(
           titulo,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+          style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
         ),
         const SizedBox(height: 2),
         Text(

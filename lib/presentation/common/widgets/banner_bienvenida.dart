@@ -71,7 +71,7 @@ class BannerBienvenida extends StatelessWidget {
                             const SizedBox(width: 6),
                             Text(
                               rolTexto,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
                                 color: AppColors.blanco,
@@ -83,7 +83,7 @@ class BannerBienvenida extends StatelessWidget {
                       const SizedBox(height: 10),
                       Text(
                         'Bienvenido,\n$nombreUsuario',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                           color: AppColors.blanco,
@@ -126,7 +126,7 @@ class BannerBienvenida extends StatelessWidget {
                     fit: BoxFit.contain,
                     errorBuilder: (context, error, stackTrace) => Container(
                       color: AppColors.azulClaro,
-                      child: const Icon(Icons.water_drop, size: 40, color: AppColors.azulInstitucional),
+                      child: Icon(Icons.water_drop, size: 40, color: AppColors.azulInstitucional),
                     ),
                   ),
                 ),

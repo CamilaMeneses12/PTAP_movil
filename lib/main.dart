@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'core/constants/app_colors.dart';
 import 'core/constants/app_strings.dart';
 import 'core/routes/app_routes.dart';
 import 'core/theme/app_theme.dart';
@@ -16,6 +18,7 @@ import 'presentation/history/providers/historial_provider.dart';
 import 'presentation/meters/providers/medidores_provider.dart';
 import 'presentation/physicochemical/providers/fisicoquimico_provider.dart';
 import 'presentation/settings/providers/preferencias_provider.dart';
+import 'presentation/settings/providers/tema_provider.dart';
 import 'presentation/settings/providers/umbrales_provider.dart';
 
 /// El video de bienvenida lo reproduce Android (InicioActivity.kt) apenas se toca el ícono.
@@ -42,6 +45,8 @@ class PlantaAguaApp extends StatefulWidget {
 
 class _PlantaAguaAppState extends State<PlantaAguaApp> {
   late final SesionUsuarioProvider _authProvider;
+  late final TemaProvider _temaProvider;
+  late final GoRouter _router;
   late final FisicoquimicoProvider _fisicoquimicoProvider;
   late final MedidoresProvider _medidoresProvider;
   late final CaudalProvider _caudalProvider;
@@ -75,10 +80,40 @@ class _PlantaAguaAppState extends State<PlantaAguaApp> {
       medidores: _medidoresProvider,
       caudal: _caudalProvider,
     );
+
+    // Un solo router: los cambios de sesión los atiende con refreshListenable, y cambiar
+    // el tema no reinicia la navegación.
+    _router = AppRoutes.crearRouter(_authProvider);
+
+    // Tema claro/oscuro de cada usuario: se carga al entrar y vuelve a claro al salir.
+    _temaProvider = TemaProvider()..addListener(_aplicarTema);
+    _authProvider.addListener(_alCambiarSesion);
+    _alCambiarSesion();
+  }
+
+  void _alCambiarSesion() => _temaProvider.usarUsuario(_authProvider.perfil?.id);
+
+  /// Cambia la paleta si hace falta y vuelve a dibujar toda la app sin perder la navegación.
+  void _aplicarTema() {
+    final oscuro = _temaProvider.esOscuro;
+    if (oscuro == AppColors.esOscuro) return;
+    AppColors.usarOscuro(oscuro);
+    setState(() {});
+    // Las pantallas usan AppColors directamente: se marcan todas para redibujarse con la nueva paleta.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      void marcar(Element elemento) {
+        elemento.markNeedsBuild();
+        elemento.visitChildren(marcar);
+      }
+
+      WidgetsBinding.instance.rootElement?.visitChildren(marcar);
+    });
   }
 
   @override
   void dispose() {
+    _authProvider.removeListener(_alCambiarSesion);
+    _temaProvider.removeListener(_aplicarTema);
     _sincronizacionProvider.dispose();
     super.dispose();
   }
@@ -99,20 +134,14 @@ class _PlantaAguaAppState extends State<PlantaAguaApp> {
         ChangeNotifierProvider.value(value: _asistenteProvider),
         ChangeNotifierProvider.value(value: _mcpProvider),
         ChangeNotifierProvider.value(value: _sincronizacionProvider),
+        ChangeNotifierProvider.value(value: _temaProvider),
       ],
-      child: Builder(
-        builder: (context) {
-
-          final auth = context.watch<SesionUsuarioProvider>();
-          final router = AppRoutes.crearRouter(auth);
-
-          return MaterialApp.router(
-            title: AppStrings.appNombre,
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.temaClaro,
-            routerConfig: router,
-          );
-        },
+      child: MaterialApp.router(
+        title: AppStrings.appNombre,
+        debugShowCheckedModeBanner: false,
+        // El tema sale de la paleta activa (clara u oscura) de AppColors.
+        theme: AppTheme.tema,
+        routerConfig: _router,
       ),
     );
   }

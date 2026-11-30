@@ -321,7 +321,7 @@ class _FormularioJornadaMedidoresScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         '1. Datos de la Jornada de Lectura',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
@@ -385,7 +385,7 @@ class _FormularioJornadaMedidoresScreenState
                 color: AppColors.senaAzul.withAlpha(12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
-                  side: const BorderSide(color: AppColors.aguaPrimario, width: 1.2),
+                  side: BorderSide(color: AppColors.aguaPrimario, width: 1.2),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(14.0),
@@ -393,7 +393,7 @@ class _FormularioJornadaMedidoresScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        children: const [
+                        children: [
                           Icon(Icons.balance, color: AppColors.aguaPrimario, size: 20),
                           SizedBox(width: 8),
                           Text(
@@ -436,7 +436,7 @@ class _FormularioJornadaMedidoresScreenState
               const SizedBox(height: 14),
 
               // 3. Formulario individual por cada uno de los 9 medidores
-              const Text(
+              Text(
                 '2. Lecturas Individuales de Medidores',
                 style: TextStyle(
                   fontSize: 15,
@@ -463,7 +463,7 @@ class _FormularioJornadaMedidoresScreenState
                         onPressed: () => _abrirCamara(_micromedidores()),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         'Enfoque el contador de cada medidor; el valor se llena solo y puede corregirlo. '
                         'También puede usar el ícono de cámara de cada lectura.',
                         style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
@@ -621,7 +621,7 @@ class _FormularioJornadaMedidoresScreenState
                                   _metodos[m.id] == 'ocr_editado'
                                       ? 'Leída con cámara y corregida'
                                       : 'Leída con cámara',
-                                  style: const TextStyle(fontSize: 11, color: AppColors.turquesaTexto),
+                                  style: TextStyle(fontSize: 11, color: AppColors.turquesaTexto),
                                 ),
                               ],
                             ),
@@ -640,7 +640,7 @@ class _FormularioJornadaMedidoresScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Observaciones de la Lectura',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
@@ -703,7 +703,7 @@ class _ColumnaBalance extends StatelessWidget {
       children: [
         Text(
           titulo,
-          style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+          style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
         ),
         const SizedBox(height: 4),
         Text(

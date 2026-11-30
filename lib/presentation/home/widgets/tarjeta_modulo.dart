@@ -46,7 +46,7 @@ class TarjetaModulo extends StatelessWidget {
                     titulo,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textoPrincipal,
@@ -57,7 +57,7 @@ class TarjetaModulo extends StatelessWidget {
                     subtitulo,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       color: AppColors.textoSecundario,
                     ),

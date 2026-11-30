@@ -37,7 +37,7 @@ class _CaudalDashboardScreenState extends State<CaudalDashboardScreen> {
       backgroundColor: AppColors.fondoGeneral,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.textoPrincipal),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.textoPrincipal),
           onPressed: () => context.pop(),
         ),
         title: const Text(AppStrings.moduloCaudal),
@@ -134,7 +134,7 @@ class _CaudalDashboardScreenState extends State<CaudalDashboardScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
+                            Text(
                               'Comportamiento del Caudal (L/s)',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
@@ -153,7 +153,7 @@ class _CaudalDashboardScreenState extends State<CaudalDashboardScreen> {
                               ),
                               child: Text(
                                 'Prom: ${promedio.toStringAsFixed(1)} L/s',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.senaAzul,
@@ -163,7 +163,7 @@ class _CaudalDashboardScreenState extends State<CaudalDashboardScreen> {
                           ],
                         ),
                         const SizedBox(height: 6),
-                        const Text(
+                        Text(
                           'Quebrada La Seca - Serie mensual continua',
                           style: TextStyle(
                             fontSize: 11,
@@ -296,7 +296,7 @@ class _CaudalDashboardScreenState extends State<CaudalDashboardScreen> {
                     child: ListTile(
                       leading: CircleAvatar(
                         backgroundColor: AppColors.aguaPrimario.withAlpha(25),
-                        child: const Icon(
+                        child: Icon(
                           Icons.water_drop_outlined,
                           color: AppColors.aguaPrimario,
                         ),
@@ -369,7 +369,7 @@ class _TarjetaIndicador extends StatelessWidget {
                     titulo,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       color: AppColors.textoSecundario,
                     ),
@@ -391,7 +391,7 @@ class _TarjetaIndicador extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 subtitulo,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
                   color: AppColors.textoSecundario,
                 ),

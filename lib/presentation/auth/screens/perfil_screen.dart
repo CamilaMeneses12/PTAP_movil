@@ -67,7 +67,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
         elevation: 0,
         centerTitle: false,
         automaticallyImplyLeading: false,
-        title: const Text(
+        title: Text(
           'Perfil',
           style: TextStyle(
             fontSize: 20,

@@ -227,7 +227,7 @@ class _ExportarReportesScreenState extends State<ExportarReportesScreen> {
       backgroundColor: AppColors.fondoGeneral,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.textoPrincipal),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.textoPrincipal),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text('Exportar Reportes'),
@@ -238,7 +238,7 @@ class _ExportarReportesScreenState extends State<ExportarReportesScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // 1. Selector de Formato Oficial
-            const Text(
+            Text(
               '1. Selecciona el Formato a Exportar',
               style: TextStyle(
                 fontSize: 16,
@@ -283,7 +283,7 @@ class _ExportarReportesScreenState extends State<ExportarReportesScreen> {
             const SizedBox(height: 20),
 
             // 2. Tipo de archivo de salida
-            const Text(
+            Text(
               '2. Formato del Archivo',
               style: TextStyle(
                 fontSize: 16,
@@ -331,7 +331,7 @@ class _ExportarReportesScreenState extends State<ExportarReportesScreen> {
                                   : AppColors.textoPrincipal,
                             ),
                           ),
-                          const Text(
+                          Text(
                             'Listo para imprimir',
                             style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
                           ),
@@ -378,7 +378,7 @@ class _ExportarReportesScreenState extends State<ExportarReportesScreen> {
                                   : AppColors.textoPrincipal,
                             ),
                           ),
-                          const Text(
+                          Text(
                             'Formato oficial editable',
                             style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
                           ),
@@ -401,7 +401,7 @@ class _ExportarReportesScreenState extends State<ExportarReportesScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline, color: AppColors.senaAzul),
+                  Icon(Icons.info_outline, color: AppColors.senaAzul),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -413,7 +413,7 @@ class _ExportarReportesScreenState extends State<ExportarReportesScreen> {
                         ),
                         Text(
                           'Incluye $totalRegistros registros almacenados.',
-                          style: const TextStyle(fontSize: 12, color: AppColors.textoSecundario),
+                          style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
                         ),
                       ],
                     ),
@@ -497,12 +497,12 @@ class _ExportarReportesScreenState extends State<ExportarReportesScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.check_circle, color: AppColors.senaVerde),
+                    Icon(Icons.check_circle, color: AppColors.senaVerde),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         _mensajeExito!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.senaVerdeOscuro,
                           fontWeight: FontWeight.w600,
                           fontSize: 12,
@@ -570,7 +570,7 @@ class _OpcionFormato extends StatelessWidget {
         ),
         subtitle: Text(
           subtitulo,
-          style: const TextStyle(fontSize: 12, color: AppColors.textoSecundario),
+          style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
         ),
         trailing: Icon(
           seleccionado ? Icons.radio_button_checked : Icons.radio_button_unchecked,

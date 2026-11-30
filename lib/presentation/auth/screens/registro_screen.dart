@@ -96,7 +96,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
-                  side: const BorderSide(color: AppColors.bordes, width: 1.2),
+                  side: BorderSide(color: AppColors.bordes, width: 1.2),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(20.0),
@@ -106,7 +106,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
+                        Text(
                           'Crear Nueva Cuenta',
                           style: TextStyle(
                             fontSize: 18,
@@ -115,7 +115,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text(
+                        Text(
                           'Diligencia tus datos institucionales para acceder a la PTAP',
                           style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
                         ),
@@ -160,7 +160,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
                         const SizedBox(height: 16),
 
                         // Rol fijo: toda cuenta nueva entra como operario.
-                        const Text(
+                        Text(
                           'Rol en la planta',
                           style: TextStyle(
                             fontSize: 13,
@@ -181,7 +181,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
                           onTap: () {},
                         ),
                         const SizedBox(height: 6),
-                        const Text(
+                        Text(
                           'Las cuentas nuevas entran como Operario. Si necesitas otro rol, pídeselo a un administrador.',
                           style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
                         ),
@@ -338,7 +338,7 @@ class _TarjetaOpcionRol extends StatelessWidget {
                   ),
                   Text(
                     descripcion,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       color: AppColors.textoSecundario,
                     ),

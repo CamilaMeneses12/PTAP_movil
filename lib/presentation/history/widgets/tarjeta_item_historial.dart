@@ -126,7 +126,7 @@ class TarjetaItemHistorial extends StatelessWidget {
                   Expanded(
                     child: Text(
                       item.titulo,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textoPrincipal,
@@ -141,7 +141,7 @@ class TarjetaItemHistorial extends StatelessWidget {
               // Subtítulo con valores clave
               Text(
                 item.subtitulo,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   color: AppColors.textoSecundario,
                 ),
@@ -160,13 +160,13 @@ class TarjetaItemHistorial extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.warning_amber_rounded,
+                      Icon(Icons.warning_amber_rounded,
                           size: 16, color: AppColors.alerta),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           item.mensajeAlerta!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                             color: AppColors.alerta,

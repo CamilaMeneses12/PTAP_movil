@@ -9,7 +9,7 @@ class TarjetaMetrica extends StatelessWidget {
   final String valor;
   final String? subtitulo;
   final IconData icono;
-  final Color color;
+  final Color? color;
   final VoidCallback? onTap;
 
   const TarjetaMetrica({
@@ -18,18 +18,19 @@ class TarjetaMetrica extends StatelessWidget {
     required this.valor,
     this.subtitulo,
     required this.icono,
-    this.color = AppColors.azulTecnologico,
+    this.color,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? AppColors.azulTecnologico;
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.bordes, width: 1.2),
+        side: BorderSide(color: AppColors.bordes, width: 1.2),
       ),
       child: InkWell(
         onTap: onTap,
@@ -55,7 +56,7 @@ class TarjetaMetrica extends StatelessWidget {
               Text(
                 titulo,
                 textAlign: TextAlign.start,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textoSecundario,
@@ -72,7 +73,7 @@ class TarjetaMetrica extends StatelessWidget {
                 child: Text(
                   valor,
                   textAlign: TextAlign.start,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textoPrincipal,

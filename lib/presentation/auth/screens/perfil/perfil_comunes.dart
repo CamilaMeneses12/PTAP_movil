@@ -9,6 +9,7 @@ import '../../../../data/models/item_historial_modelo.dart';
 import '../../../../data/models/umbral_alerta_modelo.dart';
 import '../../../../data/models/usuario_perfil.dart';
 import '../../../settings/providers/preferencias_provider.dart';
+import '../../../settings/providers/tema_provider.dart';
 import '../../../settings/providers/umbrales_provider.dart';
 import '../../providers/auth_provider.dart';
 
@@ -81,7 +82,7 @@ class EncabezadoPerfil extends StatelessWidget {
           Text(
             perfil.nombreCompleto,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
           ),
           const SizedBox(height: 8),
           Container(
@@ -97,11 +98,11 @@ class EncabezadoPerfil extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.location_on_outlined, size: 13, color: AppColors.turquesa),
+              Icon(Icons.location_on_outlined, size: 13, color: AppColors.turquesa),
               const SizedBox(width: 4),
               Text(
                 perfil.plantaNombre,
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textoSecundario),
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textoSecundario),
               ),
             ],
           ),
@@ -123,13 +124,13 @@ class EncabezadoPerfil extends StatelessWidget {
                         children: [
                           Text(
                             estadisticas[i].valor,
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             estadisticas[i].etiqueta,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 10, color: AppColors.textoSecundario),
+                            style: TextStyle(fontSize: 10, color: AppColors.textoSecundario),
                           ),
                         ],
                       ),
@@ -163,7 +164,7 @@ class TituloSeccionPerfil extends StatelessWidget {
           Flexible(
             child: Text(
               texto.toUpperCase(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textoSecundario,
@@ -176,7 +177,7 @@ class TituloSeccionPerfil extends StatelessWidget {
               onTap: alPulsarAccion,
               child: Text(
                 textoAccion!,
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.azulPrimario),
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.azulPrimario),
               ),
             ),
         ],
@@ -196,7 +197,7 @@ class TarjetaSeccionPerfil extends StatelessWidget {
       color: AppColors.blanco,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.bordes),
+        side: BorderSide(color: AppColors.bordes),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -215,7 +216,7 @@ class FilaNavegacionPerfil extends StatelessWidget {
   final IconData icono;
   final String titulo;
   final String? detalle;
-  final Color color;
+  final Color? color;
   final VoidCallback? alPulsar;
 
   const FilaNavegacionPerfil({
@@ -223,12 +224,13 @@ class FilaNavegacionPerfil extends StatelessWidget {
     required this.icono,
     required this.titulo,
     this.detalle,
-    this.color = AppColors.textoSecundario,
+    this.color,
     this.alPulsar,
   });
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? AppColors.textoSecundario;
     return ListTile(
       leading: Icon(icono, size: 21, color: color == AppColors.textoSecundario ? AppColors.azulPrimario : color),
       title: Text(
@@ -243,14 +245,54 @@ class FilaNavegacionPerfil extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (detalle != null)
-            Text(detalle!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textoSecundario)),
+            Text(detalle!, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textoSecundario)),
           if (alPulsar != null) ...[
             const SizedBox(width: 4),
-            const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textoSecundario),
+            Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textoSecundario),
           ],
         ],
       ),
       onTap: alPulsar,
+    );
+  }
+}
+
+/// Tema de la app (claro u oscuro). Se guarda para este usuario.
+class SelectorTemaPerfil extends StatelessWidget {
+  const SelectorTemaPerfil({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = context.watch<TemaProvider>();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.dark_mode_outlined, color: AppColors.azulPrimario),
+              const SizedBox(width: 16),
+              const Text('Tema de la app', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<ModoTema>(
+              key: const Key('selector_tema'),
+              segments: const [
+                ButtonSegment(value: ModoTema.claro, label: Text('Claro'), icon: Icon(Icons.light_mode_outlined, size: 16)),
+                ButtonSegment(value: ModoTema.oscuro, label: Text('Oscuro'), icon: Icon(Icons.dark_mode_outlined, size: 16)),
+              ],
+              selected: {tema.modo},
+              showSelectedIcon: false,
+              style: const ButtonStyle(visualDensity: VisualDensity.compact),
+              onSelectionChanged: (s) => tema.cambiar(s.first),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -279,7 +321,7 @@ class SwitchPreferenciaPerfil extends StatelessWidget {
       title: Text(titulo, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
       subtitle: subtitulo == null
           ? null
-          : Text(subtitulo!, style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
+          : Text(subtitulo!, style: TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
       value: prefs.valor(clave),
       onChanged: (v) => prefs.cambiar(clave, v),
     );
@@ -318,7 +360,7 @@ class SeccionUmbralesPerfil extends StatelessWidget {
         if (prov.error != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text(prov.error!, style: const TextStyle(fontSize: 11, color: AppColors.critico)),
+            child: Text(prov.error!, style: TextStyle(fontSize: 11, color: AppColors.critico)),
           ),
         TarjetaSeccionPerfil(
           hijos: [
@@ -374,7 +416,7 @@ class SeccionUmbralesPerfil extends StatelessWidget {
                 ],
                 if (error != null) ...[
                   const SizedBox(height: 10),
-                  Text(error!, style: const TextStyle(fontSize: 12, color: AppColors.critico)),
+                  Text(error!, style: TextStyle(fontSize: 12, color: AppColors.critico)),
                 ],
               ],
             ),
@@ -457,7 +499,7 @@ class SeccionCuentaPerfil extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 24),
-        const Center(
+        Center(
           child: Text(
             'PTAP Monitor · Versión 1.0.0',
             style: TextStyle(fontSize: 10, color: AppColors.textoSecundario),
@@ -531,7 +573,7 @@ class EstadoSeccionPerfil extends StatelessWidget {
     if (error != null) {
       return caja(Column(
         children: [
-          Text(error!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppColors.critico)),
+          Text(error!, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.critico)),
           if (alReintentar != null)
             TextButton.icon(
               onPressed: alReintentar,
@@ -545,7 +587,7 @@ class EstadoSeccionPerfil extends StatelessWidget {
       return caja(Text(
         textoVacio,
         textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 12, color: AppColors.textoSecundario),
+        style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
       ));
     }
     return hijo;
@@ -593,24 +635,24 @@ class FilaRegistroPerfil extends StatelessWidget {
         item.titulo,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textoPrincipal),
+        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textoPrincipal),
       ),
       subtitle: Text(
         linea,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+        style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
       ),
       trailing: item.tieneAlerta
           ? Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(color: AppColors.criticoFondo, borderRadius: BorderRadius.circular(12)),
-              child: const Text(
+              child: Text(
                 'Fuera de rango',
                 style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.critico),
               ),
             )
-          : const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textoSecundario),
+          : Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textoSecundario),
       onTap: () => _abrir(context),
     );
   }
@@ -642,7 +684,7 @@ class BarraCumplimientoPerfil extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(nombre, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textoPrincipal)),
+                child: Text(nombre, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textoPrincipal)),
               ),
               Text(formatoPorcentaje(p), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color)),
             ],
@@ -658,7 +700,7 @@ class BarraCumplimientoPerfil extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(detalle, style: const TextStyle(fontSize: 10, color: AppColors.textoSecundario)),
+          Text(detalle, style: TextStyle(fontSize: 10, color: AppColors.textoSecundario)),
         ],
       ),
     );

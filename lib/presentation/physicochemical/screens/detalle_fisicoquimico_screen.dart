@@ -72,7 +72,7 @@ class DetalleFisicoquimicoScreen extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           'Fecha: ${formatoFecha.format(registro.fecha)} - Hora: ${registro.hora}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: AppColors.textoSecundario,
                           ),
@@ -157,7 +157,7 @@ class DetalleFisicoquimicoScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      children: const [
+                      children: [
                         Icon(Icons.location_on_outlined, color: AppColors.senaAzul, size: 20),
                         SizedBox(width: 8),
                         Text(
@@ -172,7 +172,7 @@ class DetalleFisicoquimicoScreen extends StatelessWidget {
                     ),
                     const Divider(height: 18),
                     if (registro.puntosControl.isEmpty)
-                      const Text(
+                      Text(
                         'No se registraron puntos de red en esta toma.',
                         style: TextStyle(fontSize: 13, color: AppColors.textoSecundario),
                       )
@@ -222,7 +222,7 @@ class DetalleFisicoquimicoScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      children: const [
+                      children: [
                         Icon(Icons.comment_outlined, color: AppColors.senaAzul, size: 20),
                         SizedBox(width: 8),
                         Text(
@@ -279,7 +279,7 @@ class _SeccionDetalle extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   titulo,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
                     color: AppColors.senaAzul,
@@ -295,14 +295,14 @@ class _SeccionDetalle extends StatelessWidget {
                     children: [
                       Text(
                         it.titulo,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: AppColors.textoSecundario,
                         ),
                       ),
                       Text(
                         it.valor,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textoPrincipal,

@@ -16,7 +16,7 @@ class BarraNavegacionInferior extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.blanco,
-        border: const Border(
+        border: Border(
           top: BorderSide(color: AppColors.bordes, width: 1.0),
         ),
         boxShadow: [

@@ -125,6 +125,7 @@ class PerfilAdministradorView extends StatelessWidget {
         const TituloSeccionPerfil('Preferencias'),
         const TarjetaSeccionPerfil(
           hijos: [
+            SelectorTemaPerfil(),
             SwitchPreferenciaPerfil(
               clave: PreferenciasProvider.notificacionesPush,
               titulo: 'Notificaciones push',
@@ -148,19 +149,20 @@ class _TarjetaResumen extends StatelessWidget {
   final IconData icono;
   final String valor;
   final String etiqueta;
-  final Color color;
+  final Color? color;
   final VoidCallback? alPulsar;
 
   const _TarjetaResumen({
     required this.icono,
     required this.valor,
     required this.etiqueta,
-    this.color = AppColors.azulPrimario,
+    this.color,
     this.alPulsar,
   });
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? AppColors.azulPrimario;
     return Material(
       color: AppColors.blanco,
       borderRadius: BorderRadius.circular(16),
@@ -199,7 +201,7 @@ class _TarjetaResumen extends StatelessWidget {
                       etiqueta,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 10, color: AppColors.textoSecundario),
+                      style: TextStyle(fontSize: 10, color: AppColors.textoSecundario),
                     ),
                   ],
                 ),

@@ -54,13 +54,13 @@ class _DetalleAlertaScreenState extends State<DetalleAlertaScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.fondoGeneral,
         elevation: 0,
-        title: const Text(
+        title: Text(
           'Detalle de alerta',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
         ),
       ),
       body: alerta == null
-          ? const Center(
+          ? Center(
               child: Text('La alerta ya no existe.', style: TextStyle(color: AppColors.textoSecundario)),
             )
           : _contenido(context, alerta, fisico, medidores, caudal),
@@ -90,7 +90,7 @@ class _DetalleAlertaScreenState extends State<DetalleAlertaScreen> {
         children: [
           Text(
             alerta.titulo,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
           ),
           const SizedBox(height: 12),
           _SeccionQuePaso(alerta: alerta),
@@ -251,7 +251,7 @@ class _Seccion extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 titulo,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
               ),
             ],
           ),
@@ -279,7 +279,7 @@ class _Fila extends StatelessWidget {
         children: [
           SizedBox(
             width: 110,
-            child: Text(etiqueta, style: const TextStyle(fontSize: 12, color: AppColors.textoSecundario)),
+            child: Text(etiqueta, style: TextStyle(fontSize: 12, color: AppColors.textoSecundario)),
           ),
           Expanded(
             child: Text(
@@ -378,7 +378,7 @@ class _SeccionQuePaso extends StatelessWidget {
         // La descripción repite valor, rango y causa: solo se muestra si la alerta no los trae por separado.
         if (alerta.descripcion.isNotEmpty && alerta.parametroClave == null) ...[
           const SizedBox(height: 10),
-          Text(alerta.descripcion, style: const TextStyle(fontSize: 12, color: AppColors.textoSecundario, height: 1.4)),
+          Text(alerta.descripcion, style: TextStyle(fontSize: 12, color: AppColors.textoSecundario, height: 1.4)),
         ],
       ],
     );
@@ -457,9 +457,9 @@ class _BarraRango extends StatelessWidget {
         const SizedBox(height: 4),
         Row(
           children: [
-            Text(minimo == null ? '' : 'mín. ${_num.format(minimo)}', style: const TextStyle(fontSize: 10, color: AppColors.textoSecundario)),
+            Text(minimo == null ? '' : 'mín. ${_num.format(minimo)}', style: TextStyle(fontSize: 10, color: AppColors.textoSecundario)),
             const Spacer(),
-            Text(maximo == null ? '' : 'máx. ${_num.format(maximo)}', style: const TextStyle(fontSize: 10, color: AppColors.textoSecundario)),
+            Text(maximo == null ? '' : 'máx. ${_num.format(maximo)}', style: TextStyle(fontSize: 10, color: AppColors.textoSecundario)),
           ],
         ),
       ],
@@ -522,7 +522,7 @@ class _SeccionHistorial extends StatelessWidget {
       icono: Icons.timeline_rounded,
       children: [
         if (historial.isEmpty)
-          const Text('Aún no hay registros de este parámetro.', style: TextStyle(fontSize: 12, color: AppColors.textoSecundario))
+          Text('Aún no hay registros de este parámetro.', style: TextStyle(fontSize: 12, color: AppColors.textoSecundario))
         else ...[
           Text(
             '$fuera de los últimos ${historial.length} registros ${fuera == 1 ? 'estuvo' : 'estuvieron'} fuera de rango',
@@ -536,7 +536,7 @@ class _SeccionHistorial extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             fuera > 1 ? 'Se repite: puede ser una tendencia.' : 'Parece un caso aislado.',
-            style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+            style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
           ),
           const SizedBox(height: 12),
           SizedBox(height: 120, child: _grafica()),
@@ -582,7 +582,7 @@ class _SeccionHistorial extends StatelessWidget {
               reservedSize: 32,
               getTitlesWidget: (v, meta) => (v == meta.min || v == meta.max)
                   ? const SizedBox.shrink()
-                  : Text(_num.format(v), style: const TextStyle(fontSize: 9, color: AppColors.textoSecundario)),
+                  : Text(_num.format(v), style: TextStyle(fontSize: 9, color: AppColors.textoSecundario)),
             ),
           ),
           bottomTitles: AxisTitles(
@@ -596,7 +596,7 @@ class _SeccionHistorial extends StatelessWidget {
                 if (i != historial.length - 1 && i % 3 != 0) return const SizedBox.shrink();
                 return Text(
                   DateFormat('dd/MM').format(historial[i].momento),
-                  style: const TextStyle(fontSize: 9, color: AppColors.textoSecundario),
+                  style: TextStyle(fontSize: 9, color: AppColors.textoSecundario),
                 );
               },
             ),
@@ -653,11 +653,11 @@ class _SeccionCausas extends StatelessWidget {
       children: [
         Text(
           causa ?? 'No hay causas registradas para este parámetro.',
-          style: const TextStyle(fontSize: 13, color: AppColors.textoPrincipal, height: 1.4),
+          style: TextStyle(fontSize: 13, color: AppColors.textoPrincipal, height: 1.4),
         ),
         if (acciones.isNotEmpty) ...[
           const SizedBox(height: 10),
-          const Text(
+          Text(
             'Acciones sugeridas',
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textoSecundario),
           ),
@@ -668,12 +668,12 @@ class _SeccionCausas extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 2),
                     child: Icon(Icons.arrow_right_rounded, size: 16, color: AppColors.azulPrimario),
                   ),
                   const SizedBox(width: 4),
-                  Expanded(child: Text(a, style: const TextStyle(fontSize: 12, color: AppColors.textoPrincipal, height: 1.35))),
+                  Expanded(child: Text(a, style: TextStyle(fontSize: 12, color: AppColors.textoPrincipal, height: 1.35))),
                 ],
               ),
             ),
@@ -699,10 +699,10 @@ class _SeccionNorma extends StatelessWidget {
       children: [
         Text(
           referencia.titulo,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
         ),
         const SizedBox(height: 4),
-        Text(referencia.detalle, style: const TextStyle(fontSize: 12, color: AppColors.textoSecundario, height: 1.4)),
+        Text(referencia.detalle, style: TextStyle(fontSize: 12, color: AppColors.textoSecundario, height: 1.4)),
         if (referencia.normaId != null)
           Align(alignment: Alignment.centerLeft, child: BotonVerNorma(normaId: referencia.normaId!)),
       ],

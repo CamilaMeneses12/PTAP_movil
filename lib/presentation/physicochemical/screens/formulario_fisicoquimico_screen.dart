@@ -161,14 +161,14 @@ class _FormularioFisicoquimicoScreenState
             children: [
               Container(
                 padding: const EdgeInsets.all(6),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.advertenciaFondo,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.warning_amber_rounded, color: AppColors.advertencia, size: 24),
+                child: Icon(Icons.warning_amber_rounded, color: AppColors.advertencia, size: 24),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Aviso: Parámetros fuera de rango',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
@@ -181,7 +181,7 @@ class _FormularioFisicoquimicoScreenState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'El registro se guardará con los siguientes parámetros anómalos y generará una alerta en el sistema:',
                   style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
                 ),
@@ -225,7 +225,7 @@ class _FormularioFisicoquimicoScreenState
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'La observación explicativa es opcional pero recomendada.',
                   style: TextStyle(fontSize: 11, color: AppColors.textoSecundario, fontStyle: FontStyle.italic),
                 ),
@@ -444,13 +444,13 @@ class _FormularioFisicoquimicoScreenState
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.warning_amber_rounded,
+                          Icon(Icons.warning_amber_rounded,
                               color: AppColors.alerta, size: 24),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               '¡Alerta! ${alertas.length} parámetro(s) fuera de rango normativo (Res. 2115/2007)',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.alerta,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
@@ -478,7 +478,7 @@ class _FormularioFisicoquimicoScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         '1. Datos Generales de la Toma',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
@@ -545,7 +545,7 @@ class _FormularioFisicoquimicoScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        children: const [
+                        children: [
                           Icon(Icons.waves, color: Colors.brown, size: 20),
                           SizedBox(width: 8),
                           Text(
@@ -559,7 +559,7 @@ class _FormularioFisicoquimicoScreenState
                         ],
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'Norma DO-F-070: pH [5.0-9.0] | Turbidez [máx 10 UJT] | Color [máx 20 UPC]',
                         style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
                       ),
@@ -696,7 +696,7 @@ class _FormularioFisicoquimicoScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        children: const [
+                        children: [
                           Icon(Icons.filter_alt_outlined, color: AppColors.aguaPrimario, size: 20),
                           SizedBox(width: 8),
                           Text(
@@ -710,7 +710,7 @@ class _FormularioFisicoquimicoScreenState
                         ],
                       ),
                       const SizedBox(height: 4),
-                      const Row(
+                      Row(
                         children: [
                           Expanded(
                             child: Text(
@@ -782,7 +782,7 @@ class _FormularioFisicoquimicoScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        children: const [
+                        children: [
                           Icon(Icons.sanitizer_outlined, color: AppColors.senaVerde, size: 20),
                           SizedBox(width: 8),
                           Text(
@@ -796,7 +796,7 @@ class _FormularioFisicoquimicoScreenState
                         ],
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'pH [6.5-9.0] | Turbidez [0-2 NTU] | Color [máx 15 UPC] | Cloro [0.3-2.0 mg/L]',
                         style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
                       ),
@@ -909,7 +909,7 @@ class _FormularioFisicoquimicoScreenState
                     children: [
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: const [
+                        children: [
                           Text(
                             '5. Puntos de Control en Red',
                             style: TextStyle(
@@ -963,7 +963,7 @@ class _FormularioFisicoquimicoScreenState
                                   )
                                 : const Text('Sin registrar (toca para diligenciar)'),
                             trailing: IconButton(
-                              icon: const Icon(Icons.edit_note, color: AppColors.senaAzul),
+                              icon: Icon(Icons.edit_note, color: AppColors.senaAzul),
                               onPressed: () => _editarPuntoRed(index),
                             ),
                             onTap: () => _editarPuntoRed(index),
@@ -985,7 +985,7 @@ class _FormularioFisicoquimicoScreenState
                     children: [
                       Row(
                         children: [
-                          const Text(
+                          Text(
                             '6. Observaciones de la Toma',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
@@ -995,7 +995,7 @@ class _FormularioFisicoquimicoScreenState
                           ),
                           if (hayAlertas) ...[
                             const SizedBox(width: 6),
-                            const Text(
+                            Text(
                               '*(Obligatorio por alerta)',
                               style: TextStyle(
                                 color: AppColors.alerta,

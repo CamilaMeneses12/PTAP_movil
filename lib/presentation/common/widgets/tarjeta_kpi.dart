@@ -103,7 +103,7 @@ class TarjetaKpi extends StatelessWidget {
                 // Título
                 Text(
                   titulo,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     color: AppColors.textoSecundario,
@@ -120,7 +120,7 @@ class TarjetaKpi extends StatelessWidget {
                   children: [
                     Text(
                       valor,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textoPrincipal,
@@ -130,7 +130,7 @@ class TarjetaKpi extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       unidad,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: AppColors.textoSecundario,
@@ -144,7 +144,7 @@ class TarjetaKpi extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     notaRango!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w400,
                       color: AppColors.textoSecundario,

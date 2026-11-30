@@ -46,7 +46,7 @@ class DetalleJornadaMedidoresScreen extends StatelessWidget {
                       children: [
                         Text(
                           'Fecha: ${formatoFecha.format(jornada.fecha)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: AppColors.textoPrincipal,
@@ -54,7 +54,7 @@ class DetalleJornadaMedidoresScreen extends StatelessWidget {
                         ),
                         Text(
                           'Hora: ${jornada.hora}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             color: AppColors.textoSecundario,
                           ),
@@ -64,7 +64,7 @@ class DetalleJornadaMedidoresScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       'Responsable de lectura: ${jornada.responsableLectura}',
-                      style: const TextStyle(fontSize: 13, color: AppColors.senaAzul),
+                      style: TextStyle(fontSize: 13, color: AppColors.senaAzul),
                     ),
                   ],
                 ),
@@ -77,7 +77,7 @@ class DetalleJornadaMedidoresScreen extends StatelessWidget {
               color: AppColors.senaAzul.withAlpha(15),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: AppColors.aguaPrimario, width: 1.2),
+                side: BorderSide(color: AppColors.aguaPrimario, width: 1.2),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
@@ -85,7 +85,7 @@ class DetalleJornadaMedidoresScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      children: const [
+                      children: [
                         Icon(Icons.pie_chart_outline, color: AppColors.aguaPrimario),
                         SizedBox(width: 8),
                         Text(
@@ -124,7 +124,7 @@ class DetalleJornadaMedidoresScreen extends StatelessWidget {
             const SizedBox(height: 16),
 
             // Tabla de lecturas detalladas de los 9 medidores
-            const Text(
+            Text(
               'Lecturas por Medidor (Formato Excel)',
               style: TextStyle(
                 fontSize: 15,
@@ -226,7 +226,7 @@ class DetalleJornadaMedidoresScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Observaciones',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
@@ -304,7 +304,7 @@ class _MiniaturaFotoLectura extends StatelessWidget {
     if (ruta == null || ruta.isEmpty) {
       return Text(
         lectura.metodoLectura == 'manual' ? 'Manual' : 'Cámara (sin foto)',
-        style: const TextStyle(fontSize: 12, color: AppColors.textoSecundario),
+        style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
       );
     }
     // Foto guardada en el celular que aún no se sube (registro sin conexión).
@@ -319,7 +319,7 @@ class _MiniaturaFotoLectura extends StatelessWidget {
             width: 44,
             height: 44,
             fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => const Icon(Icons.cloud_off_rounded, size: 20, color: AppColors.advertencia),
+            errorBuilder: (_, _, _) => Icon(Icons.cloud_off_rounded, size: 20, color: AppColors.advertencia),
           ),
         ),
       );
@@ -332,7 +332,7 @@ class _MiniaturaFotoLectura extends StatelessWidget {
           return const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2));
         }
         if (url == null) {
-          return const Icon(Icons.broken_image_outlined, size: 20, color: AppColors.textoSecundario);
+          return Icon(Icons.broken_image_outlined, size: 20, color: AppColors.textoSecundario);
         }
         return InkWell(
           onTap: () => showDialog<void>(
@@ -347,7 +347,7 @@ class _MiniaturaFotoLectura extends StatelessWidget {
                     padding: const EdgeInsets.all(12),
                     child: Text(
                       '${lectura.medidorNombre} · ${lectura.metodoLectura == 'ocr_editado' ? 'Leída con cámara y corregida' : 'Leída con cámara'}',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textoSecundario),
+                      style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
                     ),
                   ),
                 ],

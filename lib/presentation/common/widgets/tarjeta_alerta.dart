@@ -93,7 +93,7 @@ class TarjetaAlerta extends StatelessWidget {
                           Expanded(
                             child: Text(
                               titulo,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textoPrincipal,
@@ -103,7 +103,7 @@ class TarjetaAlerta extends StatelessWidget {
                           const SizedBox(width: 6),
                           Text(
                             hora,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               color: AppColors.textoSecundario,
                             ),
@@ -115,7 +115,7 @@ class TarjetaAlerta extends StatelessWidget {
                       // Descripción
                       Text(
                         descripcion,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: AppColors.textoSecundario,
                           height: 1.35,
