@@ -55,7 +55,7 @@ class AppRoutes {
   static const String alertaDetalle = '/alertas/detalle';
   static String rutaAlerta(String id) => '$alertaDetalle/${Uri.encodeComponent(id)}';
 
-  // Asistente PTAP (chatbot: servidor con nube + modelo local, o modelo dentro del celular)
+  // Asistente PTAP (chatbot con la API de DeepSeek; la clave la pone el usuario)
   static const String asistente = '/asistente';
 
   // Conexión de asistentes de IA al servidor MCP de la planta

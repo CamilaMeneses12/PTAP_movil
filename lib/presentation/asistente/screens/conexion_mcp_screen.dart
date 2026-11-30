@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../providers/asistente_provider.dart';
+import '../providers/mcp_provider.dart';
 
 /// Herramientas que el servidor MCP ofrece según el rol (ver servidor_ia/src/mcp/herramientas.ts).
 const _herramientas = [
@@ -34,7 +34,7 @@ class _ConexionMcpScreenState extends State<ConexionMcpScreen> {
   @override
   void initState() {
     super.initState();
-    final a = context.read<AsistenteProvider>();
+    final a = context.read<McpProvider>();
     _url.text = a.urlServidor;
     a.cargar().then((_) {
       if (mounted && _url.text.isEmpty) _url.text = a.urlServidor;
@@ -63,7 +63,7 @@ class _ConexionMcpScreenState extends State<ConexionMcpScreen> {
   }
 
   Future<String?> _entrar() async {
-    final a = context.read<AsistenteProvider>();
+    final a = context.read<McpProvider>();
     if (_url.text.trim().isEmpty) return 'Escriba la dirección del servidor.';
     if (_url.text.trim() != a.urlServidor) await a.cambiarUrl(_url.text);
     final error = await a.entrar(_correo.text, _clave.text);
@@ -78,7 +78,7 @@ class _ConexionMcpScreenState extends State<ConexionMcpScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final a = context.watch<AsistenteProvider>();
+    final a = context.watch<McpProvider>();
     final sesion = a.sesion;
     final token = a.tokenMcp;
 

@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../data/services/modelo_celular_service.dart';
-import '../../../domain/asistente/asistente_logica.dart';
+import '../../../data/services/groq_service.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../history/providers/historial_provider.dart';
 import '../../settings/providers/umbrales_provider.dart';
 import '../providers/asistente_provider.dart';
 
-/// Chat del Asistente PTAP: en línea (servidor con nube + modelo local) o dentro del celular.
+/// Chat del Asistente PTAP con la API de Groq (plan gratuito). El usuario pone su clave una sola vez.
 class AsistenteScreen extends StatefulWidget {
   const AsistenteScreen({super.key});
 
@@ -65,9 +64,6 @@ class _AsistenteScreenState extends State<AsistenteScreen> {
   @override
   Widget build(BuildContext context) {
     final a = context.watch<AsistenteProvider>();
-    final necesitaServidor = a.modo == ModoAsistente.enLinea && a.sesion == null;
-    final necesitaModelo = a.modo == ModoAsistente.enCelular && !a.modeloInstalado;
-    final autoSinNada = a.modo == ModoAsistente.automatico && a.sesion == null && !a.modeloInstalado;
 
     return Scaffold(
       backgroundColor: AppColors.fondoGeneral,
@@ -84,8 +80,8 @@ class _AsistenteScreenState extends State<AsistenteScreen> {
           ),
           IconButton(
             key: const Key('ajustes_asistente'),
-            tooltip: 'Servidor y modelo',
-            icon: const Icon(Icons.tune_rounded),
+            tooltip: 'Clave de Groq',
+            icon: const Icon(Icons.key_rounded),
             onPressed: () => _mostrarAjustes(context),
           ),
         ],
@@ -93,52 +89,32 @@ class _AsistenteScreenState extends State<AsistenteScreen> {
       body: Column(
         children: [
           Container(
+            width: double.infinity,
             color: AppColors.blanco,
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-            child: Column(
+            padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+            child: Row(
               children: [
-                SizedBox(
-                  width: double.infinity,
-                  child: SegmentedButton<ModoAsistente>(
-                    key: const Key('selector_modo'),
-                    segments: const [
-                      ButtonSegment(value: ModoAsistente.automatico, label: Text('Automático'), icon: Icon(Icons.auto_mode_rounded, size: 16)),
-                      ButtonSegment(value: ModoAsistente.enLinea, label: Text('En línea'), icon: Icon(Icons.cloud_outlined, size: 16)),
-                      ButtonSegment(value: ModoAsistente.enCelular, label: Text('Celular'), icon: Icon(Icons.phone_android_rounded, size: 16)),
-                    ],
-                    selected: {a.modo},
-                    showSelectedIcon: false,
-                    style: const ButtonStyle(visualDensity: VisualDensity.compact),
-                    onSelectionChanged: (s) => a.cambiarModo(s.first),
+                Icon(a.tieneClave ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                    size: 14, color: a.tieneClave ? AppColors.exito : AppColors.textoSecundario),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    a.tieneClave
+                        ? 'Groq conectado · ${GroqService.modelo} · necesita internet'
+                        : 'Falta la clave de la API de Groq',
+                    key: const Key('estado_groq'),
+                    style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    _Estado(
-                      ok: a.sesion != null && a.servidorDisponible == true,
-                      texto: a.sesion != null
-                          ? (a.servidorDisponible == true ? 'Servidor: ${a.sesion!.nombre}' : 'Servidor sin conexión')
-                          : 'Servidor: sin sesión',
-                    ),
-                    const SizedBox(width: 8),
-                    _Estado(
-                      ok: a.modeloInstalado,
-                      texto: a.modeloInstalado ? 'Modelo del celular listo' : 'Modelo del celular no descargado',
-                    ),
-                  ],
                 ),
               ],
             ),
           ),
-          // Tarjetas y conversación en una sola lista: en pantallas pequeñas o con el teclado abierto se desplaza.
           Expanded(
             child: ListView(
               controller: _scroll,
               padding: const EdgeInsets.only(bottom: 12),
               children: [
-                if (necesitaServidor || autoSinNada) _TarjetaServidor(compacta: autoSinNada),
-                if (necesitaModelo || autoSinNada) const _TarjetaModelo(),
+                if (!a.tieneClave) const _TarjetaClave(),
                 if (a.mensajes.isEmpty)
                   const _Bienvenida()
                 else
@@ -160,18 +136,23 @@ class _AsistenteScreenState extends State<AsistenteScreen> {
                     child: TextField(
                       key: const Key('campo_pregunta'),
                       controller: _texto,
-                      maxLength: 500,
+                      enabled: a.tieneClave,
+                      maxLength: 1000,
                       minLines: 1,
                       maxLines: 4,
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _enviar(),
-                      decoration: const InputDecoration(hintText: 'Pregunte sobre la planta o sus registros', counterText: '', isDense: true),
+                      decoration: InputDecoration(
+                        hintText: a.tieneClave ? 'Pregunte sobre la planta o sus registros' : 'Ponga primero la clave de Groq',
+                        counterText: '',
+                        isDense: true,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6),
                   IconButton.filled(
                     key: const Key('enviar_pregunta'),
-                    onPressed: a.enviando ? null : _enviar,
+                    onPressed: (a.enviando || !a.tieneClave) ? null : _enviar,
                     icon: a.enviando
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                         : const Icon(Icons.send_rounded),
@@ -191,44 +172,121 @@ class _AsistenteScreenState extends State<AsistenteScreen> {
       isScrollControlled: true,
       backgroundColor: AppColors.blanco,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (_) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      builder: (hoja) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(hoja).viewInsets.bottom),
         child: const SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('Servidor y modelo', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-              SizedBox(height: 12),
-              _TarjetaServidor(compacta: false, mostrarSiempre: true),
-              _TarjetaModelo(mostrarSiempre: true),
-            ],
-          ),
+          padding: EdgeInsets.fromLTRB(4, 16, 4, 24),
+          child: _TarjetaClave(enAjustes: true),
         ),
       ),
     );
   }
 }
 
-class _Estado extends StatelessWidget {
-  final bool ok;
-  final String texto;
-  const _Estado({required this.ok, required this.texto});
+/// Dónde se pone la clave de la API de Groq (o se ve, se cambia o se quita).
+class _TarjetaClave extends StatefulWidget {
+  final bool enAjustes;
+  const _TarjetaClave({this.enAjustes = false});
+
+  @override
+  State<_TarjetaClave> createState() => _TarjetaClaveState();
+}
+
+class _TarjetaClaveState extends State<_TarjetaClave> {
+  final _clave = TextEditingController();
+  bool _ocultar = true;
+  bool _cambiando = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _clave.dispose();
+    super.dispose();
+  }
+
+  Future<void> _guardar() async {
+    setState(() => _error = null);
+    final error = await context.read<AsistenteProvider>().guardarClave(_clave.text);
+    if (!mounted) return;
+    setState(() => _error = error);
+    if (error == null) {
+      _clave.clear();
+      _cambiando = false;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Clave verificada y guardada en el celular.')));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Row(
-        children: [
-          Icon(ok ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-              size: 14, color: ok ? AppColors.exito : AppColors.textoSecundario),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Text(texto,
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
+    final a = context.watch<AsistenteProvider>();
+    final pedirClave = !a.tieneClave || _cambiando;
+
+    return _Caja(
+      icono: Icons.key_rounded,
+      titulo: 'Clave de la API de Groq (gratis)',
+      hijos: [
+        if (!pedirClave) ...[
+          Text('Clave guardada: ${a.claveOculta}', key: const Key('clave_guardada'), style: const TextStyle(fontSize: 13)),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                key: const Key('quitar_clave'),
+                onPressed: a.borrarClave,
+                child: const Text('Quitar clave', style: TextStyle(color: AppColors.critico)),
+              ),
+              const SizedBox(width: 4),
+              OutlinedButton(onPressed: () => setState(() => _cambiando = true), child: const Text('Cambiar clave')),
+            ],
+          ),
+        ] else ...[
+          const Text(
+            '1. Entre a console.groq.com y cree una cuenta gratuita (con Google o su correo).\n'
+            '2. En "API Keys" toque "Create API Key" y copie la clave (empieza por "gsk_").\n'
+            '3. Péguela aquí. Se guarda cifrada solo en este celular.\n'
+            'El plan gratuito permite unas 30 preguntas por minuto y 1.000 al día.',
+            style: TextStyle(fontSize: 12, color: AppColors.textoSecundario, height: 1.4),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            key: const Key('campo_clave'),
+            controller: _clave,
+            obscureText: _ocultar,
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(
+              labelText: 'Clave de la API',
+              hintText: 'gsk_…',
+              isDense: true,
+              suffixIcon: IconButton(
+                icon: Icon(_ocultar ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 20),
+                onPressed: () => setState(() => _ocultar = !_ocultar),
+              ),
+            ),
+            onSubmitted: (_) => _guardar(),
+          ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(_error!, key: const Key('error_clave'), style: const TextStyle(fontSize: 12, color: AppColors.critico)),
+            ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              if (_cambiando)
+                TextButton(onPressed: () => setState(() => _cambiando = false), child: const Text('Cancelar')),
+              const SizedBox(width: 4),
+              ElevatedButton(
+                key: const Key('guardar_clave'),
+                onPressed: a.verificando ? null : _guardar,
+                child: Text(a.verificando ? 'Verificando…' : 'Guardar clave'),
+              ),
+            ],
           ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -282,161 +340,10 @@ class _Burbuja extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           border: propio ? null : Border.all(color: AppColors.bordes),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (mensaje.escribiendo && mensaje.texto.isEmpty)
-              const Text('Pensando…', style: TextStyle(fontSize: 13, color: AppColors.textoSecundario, fontStyle: FontStyle.italic))
-            else
-              SelectableText(mensaje.texto, style: TextStyle(fontSize: 14, color: tinta, height: 1.35)),
-            if (mensaje.fuente != null) ...[
-              const SizedBox(height: 4),
-              Text(mensaje.fuente!, style: const TextStyle(fontSize: 10, color: AppColors.textoSecundario)),
-            ],
-          ],
-        ),
+        child: mensaje.escribiendo && mensaje.texto.isEmpty
+            ? const Text('Pensando…', style: TextStyle(fontSize: 13, color: AppColors.textoSecundario, fontStyle: FontStyle.italic))
+            : SelectableText(mensaje.texto, style: TextStyle(fontSize: 14, color: tinta, height: 1.35)),
       ),
-    );
-  }
-}
-
-/// Conexión con el servidor del asistente (servidor_ia en el PC de la planta).
-class _TarjetaServidor extends StatefulWidget {
-  final bool compacta;
-  final bool mostrarSiempre;
-  const _TarjetaServidor({required this.compacta, this.mostrarSiempre = false});
-
-  @override
-  State<_TarjetaServidor> createState() => _TarjetaServidorState();
-}
-
-class _TarjetaServidorState extends State<_TarjetaServidor> {
-  final _url = TextEditingController();
-  final _correo = TextEditingController();
-  final _clave = TextEditingController();
-  String? _error;
-  bool _entrando = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _url.text = context.read<AsistenteProvider>().urlServidor;
-    _correo.text = context.read<SesionUsuarioProvider>().perfil?.correo ?? '';
-  }
-
-  @override
-  void dispose() {
-    _url.dispose();
-    _correo.dispose();
-    _clave.dispose();
-    super.dispose();
-  }
-
-  Future<void> _entrar() async {
-    final a = context.read<AsistenteProvider>();
-    setState(() {
-      _entrando = true;
-      _error = null;
-    });
-    if (_url.text.trim() != a.urlServidor) await a.cambiarUrl(_url.text);
-    final error = await a.entrar(_correo.text, _clave.text);
-    if (!mounted) return;
-    setState(() {
-      _entrando = false;
-      _error = error;
-    });
-    if (error == null) _clave.clear();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final a = context.watch<AsistenteProvider>();
-    if (a.sesion != null) {
-      if (!widget.mostrarSiempre) return const SizedBox.shrink();
-      return _Caja(
-        icono: Icons.dns_outlined,
-        titulo: 'Servidor del asistente',
-        hijos: [
-          Text('${a.urlServidor}\nSesión: ${a.sesion!.nombre} (${a.sesion!.rol})', style: const TextStyle(fontSize: 12)),
-          Align(alignment: Alignment.centerRight, child: TextButton(onPressed: a.salir, child: const Text('Cerrar sesión del asistente'))),
-        ],
-      );
-    }
-    return _Caja(
-      icono: Icons.dns_outlined,
-      titulo: widget.compacta ? 'Usar el servidor (nube + modelo local)' : 'Conectarse al servidor del asistente',
-      hijos: [
-        TextField(
-          controller: _url,
-          keyboardType: TextInputType.url,
-          decoration: const InputDecoration(labelText: 'Dirección del servidor', hintText: 'http://192.168.1.20:3100', isDense: true),
-        ),
-        const SizedBox(height: 8),
-        TextField(
-          controller: _correo,
-          keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(labelText: 'Correo', isDense: true),
-        ),
-        const SizedBox(height: 8),
-        TextField(controller: _clave, obscureText: true, decoration: const InputDecoration(labelText: 'Clave del asistente', isDense: true)),
-        if (_error != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(_error!, style: const TextStyle(fontSize: 12, color: AppColors.critico))),
-        const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerRight,
-          child: ElevatedButton(
-            key: const Key('entrar_asistente'),
-            onPressed: _entrando ? null : _entrar,
-            child: Text(_entrando ? 'Conectando…' : 'Entrar'),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Descarga del modelo que corre dentro del celular.
-class _TarjetaModelo extends StatelessWidget {
-  final bool mostrarSiempre;
-  const _TarjetaModelo({this.mostrarSiempre = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final a = context.watch<AsistenteProvider>();
-    if (a.modeloInstalado && !mostrarSiempre) return const SizedBox.shrink();
-    return _Caja(
-      icono: Icons.phone_android_rounded,
-      titulo: 'Modelo dentro del celular (${ModeloCelularService.nombre})',
-      hijos: [
-        Text(
-          a.modeloInstalado
-              ? 'Descargado. Responde sin internet con los registros guardados en este celular.'
-              : 'Descárguelo una sola vez (unos 0,5 GB, con Wi-Fi). Después responde sin internet.',
-          style: const TextStyle(fontSize: 12, color: AppColors.textoSecundario),
-        ),
-        if (a.descargando) ...[
-          const SizedBox(height: 8),
-          LinearProgressIndicator(value: a.progresoDescarga / 100),
-          Text('${a.progresoDescarga} %', style: const TextStyle(fontSize: 11)),
-        ],
-        Align(
-          alignment: Alignment.centerRight,
-          child: a.modeloInstalado
-              ? TextButton(onPressed: a.eliminarModelo, child: const Text('Eliminar del celular'))
-              : ElevatedButton.icon(
-                  key: const Key('descargar_modelo'),
-                  onPressed: a.descargando
-                      ? null
-                      : () async {
-                          final error = await a.descargarModelo();
-                          if (error != null && context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
-                          }
-                        },
-                  icon: const Icon(Icons.download_rounded, size: 18),
-                  label: Text(a.descargando ? 'Descargando…' : 'Descargar modelo'),
-                ),
-        ),
-      ],
     );
   }
 }

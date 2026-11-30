@@ -1,159 +1,82 @@
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../../../data/local/almacen_clave.dart';
 import '../../../data/models/item_historial_modelo.dart';
 import '../../../data/models/umbral_alerta_modelo.dart';
 import '../../../data/models/usuario_perfil.dart';
-import '../../../data/services/asistente_api_service.dart';
-import '../../../data/services/modelo_celular_service.dart';
+import '../../../data/services/groq_service.dart';
 import '../../../domain/asistente/asistente_logica.dart';
 
 class MensajeAsistente {
   final bool esUsuario;
   String texto;
-
-  /// Qué modelo respondió: "Nube · openai/gpt-oss-20b", "En el celular · Qwen 2.5 0.5B"…
-  String? fuente;
   bool escribiendo;
   bool error;
 
-  MensajeAsistente({required this.esUsuario, this.texto = '', this.fuente, this.escribiendo = false, this.error = false});
+  MensajeAsistente({required this.esUsuario, this.texto = '', this.escribiendo = false, this.error = false});
 }
 
-/// Estado del chat del Asistente PTAP: modo elegido, sesión en el servidor y modelo del celular.
+/// Estado del chat del Asistente PTAP, que responde con la API de Groq (plan gratuito) usando la clave del usuario.
 class AsistenteProvider extends ChangeNotifier {
-  static const _claveUrl = 'asistente_url_servidor';
-  static const _claveModo = 'asistente_modo';
+  /// Cuántos mensajes anteriores se reenvían para que el modelo recuerde la conversación.
+  static const int memoria = 10;
 
-  final AsistenteApiService Function(String url) _crearApi;
-  final ModeloCelularService _modelo;
+  final GroqService _api;
+  final AlmacenClave _almacen;
 
-  AsistenteProvider({AsistenteApiService Function(String url)? crearApi, ModeloCelularService? modelo})
-      : _crearApi = crearApi ?? AsistenteApiService.new,
-        _modelo = modelo ?? ModeloCelularService();
+  AsistenteProvider({GroqService? api, AlmacenClave? almacen})
+      : _api = api ?? GroqService(),
+        _almacen = almacen ?? AlmacenClaveSeguro();
 
-  String urlServidor = '';
-  ModoAsistente modo = ModoAsistente.automatico;
-  SesionAsistente? sesion;
-
-  /// Token del servidor MCP generado en esta sesión (solo en memoria).
-  TokenMcp? tokenMcp;
-  bool? servidorDisponible;
-  bool modeloInstalado = false;
-  bool descargando = false;
-  int progresoDescarga = 0;
-  bool enviando = false;
+  String? _clave;
   bool _cargado = false;
+  bool enviando = false;
+  bool verificando = false;
   final List<MensajeAsistente> mensajes = [];
 
-  AsistenteApiService get _api => _crearApi(urlServidor);
+  bool get tieneClave => (_clave ?? '').isNotEmpty;
+
+  /// La clave recortada para mostrarla: "gsk_a…9f3e". Nunca se muestra completa.
+  String get claveOculta {
+    final c = _clave ?? '';
+    return c.length > 12 ? '${c.substring(0, 5)}…${c.substring(c.length - 4)}' : '••••';
+  }
 
   Future<void> cargar() async {
     if (_cargado) return;
     _cargado = true;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      urlServidor = prefs.getString(_claveUrl) ?? '';
-      modo = ModoAsistente.values.firstWhere((m) => m.name == prefs.getString(_claveModo), orElse: () => ModoAsistente.automatico);
-    } catch (_) {}
-    notifyListeners();
-    modeloInstalado = await _modelo.instalado();
-    notifyListeners();
-    await comprobarServidor();
-  }
-
-  Future<void> cambiarModo(ModoAsistente nuevo) async {
-    modo = nuevo;
-    notifyListeners();
-    try {
-      (await SharedPreferences.getInstance()).setString(_claveModo, nuevo.name);
-    } catch (_) {}
-  }
-
-  /// Dirección del servidor MCP: la misma API con la ruta /mcp.
-  String get urlMcp => urlServidor.isEmpty ? '' : '${urlServidor.replaceAll(RegExp(r'/+$'), '')}/mcp';
-
-  Future<void> cambiarUrl(String url) async {
-    urlServidor = url.trim();
-    sesion = null;
-    tokenMcp = null;
-    notifyListeners();
-    try {
-      (await SharedPreferences.getInstance()).setString(_claveUrl, urlServidor);
-    } catch (_) {}
-    await comprobarServidor();
-  }
-
-  Future<void> comprobarServidor() async {
-    if (urlServidor.isEmpty) {
-      servidorDisponible = false;
-    } else {
-      servidorDisponible = await _api.disponible();
+      _clave = await _almacen.leer();
+    } catch (e) {
+      debugPrint('No se pudo leer la clave del asistente: $e');
     }
     notifyListeners();
   }
 
-  /// Devuelve null si entró, o el mensaje de error.
-  Future<String?> entrar(String correo, String clave) async {
+  /// Comprueba la clave con Groq y, si sirve, la guarda cifrada en el celular.
+  /// Devuelve null si quedó guardada, o el mensaje de error.
+  Future<String?> guardarClave(String clave) async {
+    final limpia = clave.trim();
+    if (limpia.isEmpty) return 'Pegue la clave de la API de Groq.';
+    verificando = true;
+    notifyListeners();
     try {
-      sesion = await _api.entrar(correo, clave);
-      servidorDisponible = true;
-      notifyListeners();
+      await _api.verificarClave(limpia);
+      await _almacen.guardar(limpia);
+      _clave = limpia;
       return null;
-    } on AsistenteApiException catch (e) {
+    } on GroqException catch (e) {
       return e.mensaje;
     } catch (e) {
-      return 'No se pudo iniciar sesión: $e';
-    }
-  }
-
-  /// Genera un token MCP con la sesión iniciada. Devuelve null si salió bien, o el mensaje de error.
-  Future<String?> generarTokenMcp() async {
-    final s = sesion;
-    if (s == null) return 'Primero inicie sesión en el servidor.';
-    try {
-      tokenMcp = await _api.tokenMcp(s.token);
-      notifyListeners();
-      return null;
-    } on AsistenteApiException catch (e) {
-      if (e.estado == 401) {
-        sesion = null;
-        notifyListeners();
-      }
-      return e.mensaje;
-    } catch (e) {
-      return 'No se pudo generar el token: $e';
-    }
-  }
-
-  void salir() {
-    sesion = null;
-    tokenMcp = null;
-    notifyListeners();
-  }
-
-  Future<String?> descargarModelo() async {
-    if (descargando) return null;
-    descargando = true;
-    progresoDescarga = 0;
-    notifyListeners();
-    try {
-      await _modelo.instalar(progreso: (p) {
-        progresoDescarga = p;
-        notifyListeners();
-      });
-      modeloInstalado = true;
-      return null;
-    } catch (e) {
-      return 'No se pudo descargar el modelo: $e';
+      return 'No se pudo verificar la clave: $e';
     } finally {
-      descargando = false;
+      verificando = false;
       notifyListeners();
     }
   }
 
-  Future<void> eliminarModelo() async {
-    await _modelo.desinstalar();
-    modeloInstalado = false;
+  Future<void> borrarClave() async {
+    await _almacen.borrar();
+    _clave = null;
     notifyListeners();
   }
 
@@ -170,6 +93,7 @@ class AsistenteProvider extends ChangeNotifier {
   }) async {
     final pregunta = texto.trim();
     if (pregunta.isEmpty || enviando) return;
+    final anteriores = mensajes.where((m) => !m.error && m.texto.isNotEmpty).toList();
     enviando = true;
     mensajes.add(MensajeAsistente(esUsuario: true, texto: pregunta));
     final respuesta = MensajeAsistente(esUsuario: false, escribiendo: true);
@@ -177,35 +101,25 @@ class AsistenteProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // En modo "En el celular" no se pierde tiempo buscando el servidor.
-      if (modo != ModoAsistente.enCelular && sesion != null) await comprobarServidor();
-      final decision = AsistenteLogica.decidir(
-        modo,
-        servidorDisponible: servidorDisponible == true,
-        sesionIniciada: sesion != null,
-        modeloInstalado: modeloInstalado,
-      );
+      final clave = _clave;
+      if (clave == null || clave.isEmpty) {
+        throw const GroqException('Primero ponga su clave de la API de Groq (botón de la llave, arriba).');
+      }
+      if (perfil == null) throw const GroqException('Inicie sesión en la app para usar el asistente.');
 
-      switch (decision.fuente) {
-        case FuenteRespuesta.servidor:
-          final r = await _api.conversar(sesion!.token, pregunta);
-          respuesta.fuente = r.proveedor == 'nube' ? 'Nube · ${r.modelo}' : 'Servidor (modelo local) · ${r.modelo}';
-          await _volcar(r.partes, respuesta);
-        case FuenteRespuesta.celular:
-          if (perfil == null) throw StateError('Inicie sesión en la app para usar el asistente.');
-          respuesta.fuente = 'En el celular · ${ModeloCelularService.nombre}';
-          final sistema = AsistenteLogica.promptCelular(perfil: perfil, items: registros, umbrales: umbrales);
-          await _volcar(_modelo.responder(sistema: sistema, pregunta: pregunta), respuesta);
-        case FuenteRespuesta.ninguna:
-          respuesta
-            ..texto = decision.motivo ?? 'No hay un modelo disponible.'
-            ..error = true;
+      final conversacion = [
+        MensajeChat('system', AsistenteLogica.promptSistema(perfil: perfil, items: registros, umbrales: umbrales)),
+        for (final m in anteriores.skip(anteriores.length > memoria ? anteriores.length - memoria : 0))
+          MensajeChat(m.esUsuario ? 'user' : 'assistant', m.texto),
+        MensajeChat('user', pregunta),
+      ];
+      await _volcar(_api.conversar(clave, conversacion), respuesta);
+      if (respuesta.texto.trim().isEmpty) {
+        respuesta
+          ..texto = 'Groq no devolvió respuesta. Intente de nuevo.'
+          ..error = true;
       }
-      if (respuesta.texto.trim().isEmpty && !respuesta.error) {
-        respuesta.texto = 'El modelo no devolvió respuesta. Intente de nuevo.';
-      }
-    } on AsistenteApiException catch (e) {
-      if (e.estado == 401) sesion = null; // token vencido: hay que entrar de nuevo
+    } on GroqException catch (e) {
       respuesta
         ..texto = e.mensaje
         ..error = true;
@@ -230,11 +144,5 @@ class AsistenteProvider extends ChangeNotifier {
         notifyListeners();
       }
     }
-  }
-
-  @override
-  void dispose() {
-    _modelo.cerrar();
-    super.dispose();
   }
 }

@@ -4,8 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:planta_agua/data/services/asistente_api_service.dart';
-import 'package:planta_agua/data/services/modelo_celular_service.dart';
-import 'package:planta_agua/presentation/asistente/providers/asistente_provider.dart';
+import 'package:planta_agua/presentation/asistente/providers/mcp_provider.dart';
 import 'package:planta_agua/presentation/asistente/screens/conexion_mcp_screen.dart';
 
 /// Servidor falso: responde como la API del Asistente PTAP sin red.
@@ -30,11 +29,6 @@ class ApiFalsa extends AsistenteApiService {
   }
 }
 
-class ModeloSinInstalar extends ModeloCelularService {
-  @override
-  Future<bool> instalado() async => false;
-}
-
 void main() {
   testWidgets('Servidor MCP: entrar, ver la dirección, generar el token y las herramientas del rol', (tester) async {
     SharedPreferences.setMockInitialValues({});
@@ -43,10 +37,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     late ApiFalsa api;
-    final asistente = AsistenteProvider(
-      crearApi: (url) => api = ApiFalsa(url),
-      modelo: ModeloSinInstalar(),
-    );
+    final asistente = McpProvider(crearApi: (url) => api = ApiFalsa(url));
 
     String? copiado;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {

@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:planta_agua/data/local/almacen_clave.dart';
 import 'package:planta_agua/data/models/item_historial_modelo.dart';
 import 'package:planta_agua/data/models/usuario_perfil.dart';
 import 'package:planta_agua/data/repositories/umbrales_repository.dart';
-import 'package:planta_agua/data/services/modelo_celular_service.dart';
+import 'package:planta_agua/data/services/groq_service.dart';
 import 'package:planta_agua/domain/asistente/asistente_logica.dart';
 import 'package:planta_agua/presentation/asistente/providers/asistente_provider.dart';
 import 'package:planta_agua/presentation/asistente/screens/asistente_screen.dart';
@@ -13,24 +14,24 @@ import 'package:planta_agua/presentation/auth/providers/auth_provider.dart';
 import 'package:planta_agua/presentation/history/providers/historial_provider.dart';
 import 'package:planta_agua/presentation/settings/providers/umbrales_provider.dart';
 
-/// Modelo del celular de mentira: no descarga nada y responde un texto fijo.
-class ModeloFalso extends ModeloCelularService {
-  bool listo;
-  String? ultimoSistema;
-  ModeloFalso({this.listo = true});
+/// Groq de mentira: no usa la red y responde un texto fijo.
+class GroqFalso extends GroqService {
+  static const claveBuena = 'gsk_clave_de_prueba_1234';
+  List<MensajeChat>? ultimaConversacion;
+  int errorAlConversar = 0;
 
   @override
-  Future<bool> instalado() async => listo;
-
-  @override
-  Stream<String> responder({required String sistema, required String pregunta}) async* {
-    ultimoSistema = sistema;
-    yield 'El cloro ';
-    yield 'está bajo.';
+  Future<void> verificarClave(String clave) async {
+    if (clave != claveBuena) throw GroqException(GroqService.mensajeDeError(401, ''), estado: 401);
   }
 
   @override
-  Future<void> cerrar() async {}
+  Stream<String> conversar(String clave, List<MensajeChat> mensajes) async* {
+    ultimaConversacion = mensajes;
+    if (errorAlConversar != 0) throw GroqException(GroqService.mensajeDeError(errorAlConversar, ''), estado: errorAlConversar);
+    yield 'El cloro ';
+    yield 'está bajo.';
+  }
 }
 
 UsuarioPerfil _perfil(String rol, {String id = 'yo', String nombre = 'Ana Pérez'}) => UsuarioPerfil(
@@ -57,32 +58,7 @@ ItemHistorial _item(String responsable, {String? creadoPorId, bool alerta = fals
     );
 
 void main() {
-  group('Quién responde en cada modo', () {
-    DecisionFuente decidir(ModoAsistente m, {bool servidor = false, bool sesion = false, bool modelo = false}) =>
-        AsistenteLogica.decidir(m, servidorDisponible: servidor, sesionIniciada: sesion, modeloInstalado: modelo);
-
-    test('Automático: el servidor si hay conexión y sesión; si no, el celular', () {
-      expect(decidir(ModoAsistente.automatico, servidor: true, sesion: true, modelo: true).fuente, FuenteRespuesta.servidor);
-      expect(decidir(ModoAsistente.automatico, servidor: false, sesion: true, modelo: true).fuente, FuenteRespuesta.celular);
-      expect(decidir(ModoAsistente.automatico, servidor: true, sesion: false, modelo: true).fuente, FuenteRespuesta.celular);
-      final nada = decidir(ModoAsistente.automatico);
-      expect(nada.fuente, FuenteRespuesta.ninguna);
-      expect(nada.motivo, isNotNull);
-    });
-
-    test('En línea nunca usa el celular', () {
-      expect(decidir(ModoAsistente.enLinea, servidor: true, sesion: true).fuente, FuenteRespuesta.servidor);
-      expect(decidir(ModoAsistente.enLinea, servidor: false, sesion: true, modelo: true).fuente, FuenteRespuesta.ninguna);
-      expect(decidir(ModoAsistente.enLinea, servidor: true, modelo: true).fuente, FuenteRespuesta.ninguna);
-    });
-
-    test('En el celular nunca usa el servidor', () {
-      expect(decidir(ModoAsistente.enCelular, servidor: true, sesion: true, modelo: true).fuente, FuenteRespuesta.celular);
-      expect(decidir(ModoAsistente.enCelular, servidor: true, sesion: true).fuente, FuenteRespuesta.ninguna);
-    });
-  });
-
-  group('El prompt del celular solo lleva lo que el rol puede ver', () {
+  group('El prompt solo lleva lo que el rol puede ver', () {
     final items = [
       _item('Otro Operario', creadoPorId: 'otro', titulo: 'Registro ajeno'),
       _item('Ana Pérez', creadoPorId: 'yo', alerta: true, titulo: 'Registro propio'),
@@ -91,7 +67,7 @@ void main() {
     test('El operario solo ve sus registros', () {
       final visibles = AsistenteLogica.registrosVisibles(items, _perfil('operario'));
       expect(visibles.map((i) => i.titulo), ['Registro propio']);
-      final prompt = AsistenteLogica.promptCelular(perfil: _perfil('operario'), items: items, umbrales: UmbralesRepository.predeterminados());
+      final prompt = AsistenteLogica.promptSistema(perfil: _perfil('operario'), items: items, umbrales: UmbralesRepository.predeterminados());
       expect(prompt, contains('Registro propio'));
       expect(prompt, isNot(contains('Registro ajeno')));
       expect(prompt, contains('FUERA DE RANGO: Cloro residual bajo'));
@@ -104,37 +80,84 @@ void main() {
     });
 
     test('Sin registros visibles lo dice en vez de dejar el modelo adivinar', () {
-      final prompt = AsistenteLogica.promptCelular(perfil: _perfil('operario', id: 'nadie', nombre: 'Nadie'), items: items, umbrales: const []);
+      final prompt = AsistenteLogica.promptSistema(perfil: _perfil('operario', id: 'nadie', nombre: 'Nadie'), items: items, umbrales: const []);
       expect(prompt, contains('- Ninguno.'));
     });
   });
 
-  group('Proveedor del asistente', () {
-    setUp(() => SharedPreferences.setMockInitialValues({}));
-
-    test('Sin servidor, el modo automático responde con el modelo del celular', () async {
-      final modelo = ModeloFalso();
-      final prov = AsistenteProvider(modelo: modelo);
-      await prov.cargar();
-      await prov.enviar('¿Cómo va el cloro?', perfil: _perfil('operario'), registros: [_item('Ana Pérez', creadoPorId: 'yo')], umbrales: const []);
-
-      final respuesta = prov.mensajes.last;
-      expect(respuesta.texto, 'El cloro está bajo.');
-      expect(respuesta.fuente, 'En el celular · ${ModeloCelularService.nombre}');
-      expect(respuesta.error, isFalse);
-      expect(modelo.ultimoSistema, contains('Ana Pérez'));
+  group('Lectura del flujo de Groq', () {
+    test('Junta el texto de los eventos aunque lleguen partidos y para en [DONE]', () async {
+      final trozos = Stream.fromIterable([
+        'data: {"choices":[{"delta":{"role":"assistant","content":""}}]}\n',
+        'data: {"choices":[{"delta":{"content":"Hola"}}]}\ndata: {"choi',
+        'ces":[{"delta":{"content":", operario"}}]}\n\n',
+        ': keep-alive\n',
+        'data: [DONE]\n',
+        'data: {"choices":[{"delta":{"content":"no debe salir"}}]}\n',
+      ]);
+      expect((await GroqService.leerFlujo(trozos).toList()).join(), 'Hola, operario');
     });
 
-    test('Sin servidor ni modelo explica qué hacer', () async {
-      final prov = AsistenteProvider(modelo: ModeloFalso(listo: false));
-      await prov.cargar();
-      await prov.enviar('Hola', perfil: _perfil('operario'), registros: const [], umbrales: const []);
-      expect(prov.mensajes.last.error, isTrue);
-      expect(prov.mensajes.last.texto, contains('descargue el modelo'));
+    test('Los errores de la API se explican en español', () {
+      expect(GroqService.mensajeDeError(401, ''), contains('no es válida'));
+      expect(GroqService.mensajeDeError(429, '', reintentarEn: '12'), contains('12 s'));
+      expect(GroqService.mensajeDeError(422, '{"error":{"message":"bad param"}}'), contains('bad param'));
     });
   });
 
-  testWidgets('La pantalla del asistente muestra el selector de modo y responde', (tester) async {
+  group('Proveedor del asistente', () {
+    test('Una clave inválida no se guarda; una válida se guarda cifrada y se ve recortada', () async {
+      final almacen = AlmacenClaveMemoria();
+      final prov = AsistenteProvider(api: GroqFalso(), almacen: almacen);
+      await prov.cargar();
+      expect(prov.tieneClave, isFalse);
+
+      expect(await prov.guardarClave('   '), contains('Pegue'));
+      expect(await prov.guardarClave('gsk_mala_0000000000'), contains('no es válida'));
+      expect(almacen.valor, isNull);
+
+      expect(await prov.guardarClave('  ${GroqFalso.claveBuena} '), isNull);
+      expect(almacen.valor, GroqFalso.claveBuena);
+      expect(prov.claveOculta, isNot(contains('prueba')));
+
+      await prov.borrarClave();
+      expect(prov.tieneClave, isFalse);
+      expect(almacen.valor, isNull);
+    });
+
+    test('Envía el contexto de la planta y recuerda la conversación', () async {
+      final api = GroqFalso();
+      final prov = AsistenteProvider(api: api, almacen: AlmacenClaveMemoria(GroqFalso.claveBuena));
+      await prov.cargar();
+      final registros = [_item('Ana Pérez', creadoPorId: 'yo')];
+
+      await prov.enviar('¿Cómo va el cloro?', perfil: _perfil('operario'), registros: registros, umbrales: const []);
+      expect(prov.mensajes.last.texto, 'El cloro está bajo.');
+      expect(prov.mensajes.last.error, isFalse);
+      expect(api.ultimaConversacion!.first.rol, 'system');
+      expect(api.ultimaConversacion!.first.contenido, contains('Ana Pérez'));
+
+      await prov.enviar('¿Y qué hago?', perfil: _perfil('operario'), registros: registros, umbrales: const []);
+      expect(api.ultimaConversacion!.map((m) => m.rol), ['system', 'user', 'assistant', 'user']);
+      expect(api.ultimaConversacion![2].contenido, 'El cloro está bajo.');
+    });
+
+    test('Sin clave o con el límite gratuito agotado explica qué hacer', () async {
+      final sinClave = AsistenteProvider(api: GroqFalso(), almacen: AlmacenClaveMemoria());
+      await sinClave.cargar();
+      await sinClave.enviar('Hola', perfil: _perfil('operario'), registros: const [], umbrales: const []);
+      expect(sinClave.mensajes.last.error, isTrue);
+      expect(sinClave.mensajes.last.texto, contains('clave'));
+
+      final api = GroqFalso()..errorAlConversar = 429;
+      final limitado = AsistenteProvider(api: api, almacen: AlmacenClaveMemoria(GroqFalso.claveBuena));
+      await limitado.cargar();
+      await limitado.enviar('Hola', perfil: _perfil('operario'), registros: const [], umbrales: const []);
+      expect(limitado.mensajes.last.texto, contains('límite gratuito'));
+    });
+  });
+
+  testWidgets('La pantalla pide la clave, la guarda y luego responde', (tester) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.5;
@@ -147,23 +170,26 @@ void main() {
           ChangeNotifierProvider.value(value: sesion),
           ChangeNotifierProvider(create: (_) => HistorialProvider()),
           ChangeNotifierProvider(create: (_) => UmbralesProvider()),
-          ChangeNotifierProvider(create: (_) => AsistenteProvider(modelo: ModeloFalso())),
+          ChangeNotifierProvider(create: (_) => AsistenteProvider(api: GroqFalso(), almacen: AlmacenClaveMemoria())),
         ],
         child: const MaterialApp(home: AsistenteScreen()),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Automático'), findsOneWidget);
-    expect(find.text('En línea'), findsOneWidget);
-    expect(find.text('Celular'), findsOneWidget);
-    expect(find.text('Modelo del celular listo'), findsOneWidget);
+    expect(find.text('Falta la clave de la API de Groq'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('campo_clave')), GroqFalso.claveBuena);
+    await tester.tap(find.byKey(const Key('guardar_clave')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Groq conectado'), findsOneWidget);
+    expect(find.byKey(const Key('campo_clave')), findsNothing);
+    // Espera a que se oculte el aviso "Clave verificada", que tapa la barra de envío.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const Key('campo_pregunta')), '¿Cómo va el cloro?');
     await tester.tap(find.byKey(const Key('enviar_pregunta')));
     await tester.pumpAndSettle();
-
     expect(find.text('El cloro está bajo.'), findsOneWidget);
-    expect(find.textContaining('En el celular'), findsOneWidget);
   });
 }
