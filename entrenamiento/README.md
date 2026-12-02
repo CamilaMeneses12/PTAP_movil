@@ -30,7 +30,7 @@ py -3.12 -m venv .venv
 .venv\Scripts\python evaluar.py
 ```
 
-`entrenar.py` copia el modelo a `../assets/modelos/lector_medidor.tflite`. Después ejecute la app
+`entrenar.py` copia el modelo a `../frontend/assets/modelos/lector_medidor.tflite`. Después ejecute la app
 (`flutter run`) para que el celular use el modelo nuevo.
 
 ## Seguir mejorando con fotos de campo

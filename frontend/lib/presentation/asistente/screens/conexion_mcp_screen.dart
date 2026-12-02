@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../providers/mcp_provider.dart';
 
-/// Herramientas que el servidor MCP ofrece según el rol (ver servidor_ia/src/mcp/herramientas.ts).
+/// Herramientas que el servidor MCP ofrece según el rol (ver backend/src/mcp/herramientas.ts).
 const _herramientas = [
   ('consultar_planta', 'Consultar información de la planta', {'operario', 'administrador', 'consultor_siga'}),
   ('consultar_parametros', 'Consultar parámetros y rangos', {'operario', 'administrador', 'consultor_siga'}),

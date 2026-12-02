@@ -1,10 +1,10 @@
 -- ==============================================================================
 -- IMPORTACIÓN DE LOS EXCEL DE LA CARPETA formatos/ — 2 de 3: calidad del agua (DO-F-070)
 -- 267 registros diarios y 927 mediciones en puntos de control de la red.
--- Generado por tool/importar_formatos_excel.py el 30/11/2026. No editar a mano.
+-- Generado por database/importar_formatos_excel.py el 02/12/2026. No editar a mano.
 -- Ejecutar en Supabase › SQL Editor, en orden (1, 2, 3). Es seguro ejecutarlo de nuevo:
 -- cada registro tiene un id fijo y lo que ya está no se duplica.
--- Quedan a nombre del operario juanpadra@gmail.com (created_by y responsable). Revise formatos/REPORTE_IMPORTACION.md.
+-- Quedan a nombre del operario juanpadra@gmail.com (created_by y responsable). Revise docs/REPORTE_IMPORTACION.md.
 -- ==============================================================================
 
 do $$

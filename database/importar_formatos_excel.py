@@ -8,15 +8,16 @@ Lee:
       * aforo completo del 23/10/2026 y caudales mensuales históricos (L/s)
 
 Escribe:
-  - supabase/importacion_excel_1_caudal.sql
-  - supabase/importacion_excel_2_calidad_agua.sql
-  - supabase/importacion_excel_3_medidores.sql
-  - formatos/REPORTE_IMPORTACION.md   (qué se importó y qué se omitió, fila por fila)
+  - database/importacion_excel_1_caudal.sql
+  - database/importacion_excel_2_calidad_agua.sql
+  - database/importacion_excel_3_medidores.sql
+  - docs/REPORTE_IMPORTACION.md       (qué se importó y qué se omitió, fila por fila)
+  - frontend/assets/datos/historico_excel.json (los mismos datos para la app sin Supabase)
 
 Los SQL se ejecutan en Supabase › SQL Editor, en orden. Usan ids fijos calculados a partir de la
 fecha y la hora de cada registro, así que se pueden ejecutar de nuevo sin duplicar nada.
 
-Uso (desde la carpeta del proyecto):  python tool/importar_formatos_excel.py
+Uso (desde la raíz del repositorio):  python database/importar_formatos_excel.py
 Requiere: pip install openpyxl
 """
 from __future__ import annotations
@@ -32,8 +33,8 @@ import openpyxl
 RAIZ = Path(__file__).resolve().parent.parent
 EXCEL_CALIDAD = RAIZ / "formatos" / "Formato Calidad de Agua 2026 - V1.xlsx"
 EXCEL_CAUDAL = RAIZ / "formatos" / "Tabla de Calculo Caudal Quebrada la seca - V4 (1).xlsx"
-SALIDA_SQL = RAIZ / "supabase"
-REPORTE = RAIZ / "formatos" / "REPORTE_IMPORTACION.md"
+SALIDA_SQL = RAIZ / "database"
+REPORTE = RAIZ / "docs" / "REPORTE_IMPORTACION.md"
 
 FECHA_MIN = dt.date(2025, 1, 1)
 FECHA_MAX = dt.date.today()
@@ -524,10 +525,10 @@ def encabezado(titulo: str, detalle: str) -> str:
     return f"""-- ==============================================================================
 -- IMPORTACIÓN DE LOS EXCEL DE LA CARPETA formatos/ — {titulo}
 -- {detalle}
--- Generado por tool/importar_formatos_excel.py el {dt.date.today():%d/%m/%Y}. No editar a mano.
+-- Generado por database/importar_formatos_excel.py el {dt.date.today():%d/%m/%Y}. No editar a mano.
 -- Ejecutar en Supabase › SQL Editor, en orden (1, 2, 3). Es seguro ejecutarlo de nuevo:
 -- cada registro tiene un id fijo y lo que ya está no se duplica.
--- Quedan a nombre del operario {CORREO_OPERARIO} (created_by y responsable). Revise formatos/REPORTE_IMPORTACION.md.
+-- Quedan a nombre del operario {CORREO_OPERARIO} (created_by y responsable). Revise docs/REPORTE_IMPORTACION.md.
 -- ==============================================================================
 
 """
@@ -556,18 +557,18 @@ def escribir_reporte(registros, puntos, jornadas, aforo, historico) -> None:
     lineas = [
         "# Reporte de importación de los Excel de `formatos/`",
         "",
-        f"Generado el {dt.date.today():%d/%m/%Y} por `tool/importar_formatos_excel.py`.",
+        f"Generado el {dt.date.today():%d/%m/%Y} por `database/importar_formatos_excel.py`.",
         "",
         "## Resumen",
         "",
         "| Qué | Cantidad | Archivo SQL |",
         "|---|---|---|",
-        f"| Caudales mensuales históricos | {len(historico)} | `supabase/importacion_excel_1_caudal.sql` |",
-        f"| Aforo completo (23/10/2026, {aforo['q_ls']:.2f} L/s) | 1 | `supabase/importacion_excel_1_caudal.sql` |",
-        f"| Registros DO-F-070 (calidad del agua) | {len(registros)} | `supabase/importacion_excel_2_calidad_agua.sql` |",
-        f"| Mediciones en puntos de la red | {len(puntos)} | `supabase/importacion_excel_2_calidad_agua.sql` |",
-        f"| Jornadas de medidores | {len(jornadas)} | `supabase/importacion_excel_3_medidores.sql` |",
-        f"| Lecturas de medidores | {sum(len(j['lecturas']) for j in jornadas)} | `supabase/importacion_excel_3_medidores.sql` |",
+        f"| Caudales mensuales históricos | {len(historico)} | `database/importacion_excel_1_caudal.sql` |",
+        f"| Aforo completo (23/10/2026, {aforo['q_ls']:.2f} L/s) | 1 | `database/importacion_excel_1_caudal.sql` |",
+        f"| Registros DO-F-070 (calidad del agua) | {len(registros)} | `database/importacion_excel_2_calidad_agua.sql` |",
+        f"| Mediciones en puntos de la red | {len(puntos)} | `database/importacion_excel_2_calidad_agua.sql` |",
+        f"| Jornadas de medidores | {len(jornadas)} | `database/importacion_excel_3_medidores.sql` |",
+        f"| Lecturas de medidores | {sum(len(j['lecturas']) for j in jornadas)} | `database/importacion_excel_3_medidores.sql` |",
         "",
         f"Registros DO-F-070 con algún valor fuera de rango: {sum(1 for r in registros if r['fuera_de_rango'])}.",
         "",
@@ -593,7 +594,7 @@ ID_MEDIDOR_APP = {"MIC-01": 1, "MIC-02": 2, "MIC-03": 3, "MIC-04": 4, "MIC-05": 
 NOMBRE_MEDIDOR = {"MIC-01": "ENCC", "MIC-02": "SENNOVA", "MIC-03": "LABORATORIOS", "MIC-04": "BIOCABAÑA",
                   "MIC-05": "CAFETERIA", "MIC-06": "PECUARIA", "MIC-07": "AGROINDUSTRIA", "MIC-08": "GASTRONOMIA",
                   "MAC-01": "MACRO MEDIDOR"}
-SALIDA_APP = RAIZ / "assets" / "datos" / "historico_excel.json"
+SALIDA_APP = RAIZ / "frontend" / "assets" / "datos" / "historico_excel.json"
 
 
 def escribir_json_app(registros, jornadas) -> None:

@@ -10,7 +10,7 @@ import '../models/caudal_historico_modelo.dart';
 /// Repositorio para la gestión de aforos de caudal de la quebrada La Seca
 class CaudalRepository {
   /// Caudales mensuales reales del Excel "Tabla de Calculo Caudal Quebrada la seca - V4".
-  /// En Supabase están en la tabla caudales_historicos (supabase/importacion_excel_1_caudal.sql);
+  /// En Supabase están en la tabla caudales_historicos (database/importacion_excel_1_caudal.sql);
   /// esta copia solo se usa si la app funciona sin Supabase.
   static final List<CaudalHistorico> historicoExcel = [
     for (final (anio, mes, dia, ls) in const [

@@ -1,0 +1,25 @@
+# Flutter/Dart/Pub
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Símbolos y ofuscación
+app.*.symbols
+app.*.map.json
+
+# Compilaciones de Android
+/android/app/debug
+/android/app/profile
+/android/app/release
+/android/.kotlin/
+
+# Widget Preview
+.widget_preview/
+
+# Variables de entorno (Supabase)
+.env

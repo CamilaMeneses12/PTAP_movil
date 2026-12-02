@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 // Carpeta servidor_ia (este archivo queda en dist/config.js al compilar).
 export const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-// Carga servidor_ia/.env sin sobrescribir variables que ya vengan del sistema.
+// Carga backend/.env sin sobrescribir variables que ya vengan del sistema.
 const archivoEnv = join(RAIZ, '.env');
 if (existsSync(archivoEnv)) {
   for (const linea of readFileSync(archivoEnv, 'utf8').split(/\r?\n/)) {
@@ -22,7 +22,7 @@ if (existsSync(archivoEnv)) {
 export function requerida(nombre: string): string {
   const valor = process.env[nombre];
   if (!valor) {
-    throw new Error(`Falta la variable ${nombre} en el archivo servidor_ia/.env`);
+    throw new Error(`Falta la variable ${nombre} en el archivo backend/.env`);
   }
   return valor;
 }

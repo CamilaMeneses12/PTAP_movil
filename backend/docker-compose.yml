@@ -1,6 +1,9 @@
 # Base de datos del Asistente PTAP.
 # Las variables salen del archivo .env de esta carpeta (copie .env.ejemplo como .env).
 # Usa el puerto 5433 porque el 5432 ya lo ocupa ptap_postgres (el proyecto PTAP web).
+# Nombre fijo del proyecto: así se conserva el volumen de datos aunque la carpeta se llame backend/.
+name: servidor_ia
+
 services:
   postgres:
     image: postgres:${POSTGRES_VERSION:-18}

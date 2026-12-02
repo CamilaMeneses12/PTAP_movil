@@ -8,7 +8,7 @@ Uso:
   .venv\\Scripts\\python entrenar.py --con-reales    # + fotos reales de datos/reales (afinado)
 Salida:
   modelos/lector_medidor.keras
-  modelos/lector_medidor.tflite        (también se copia a ../assets/modelos/)
+  modelos/lector_medidor.tflite        (también se copia a ../frontend/assets/modelos/)
 """
 import argparse
 import shutil
@@ -169,7 +169,7 @@ def main():
     tflite = conversor.convert()
     ruta = MODELOS / "lector_medidor.tflite"
     ruta.write_bytes(tflite)
-    destino = CARPETA.parent / "assets" / "modelos"
+    destino = CARPETA.parent / "frontend" / "assets" / "modelos"
     destino.mkdir(parents=True, exist_ok=True)
     shutil.copy(ruta, destino / "lector_medidor.tflite")
     print(f"\nModelo TFLite: {ruta} ({len(tflite) / 1024:.0f} KB), copiado a {destino}")

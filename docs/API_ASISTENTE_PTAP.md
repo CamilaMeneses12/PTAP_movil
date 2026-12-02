@@ -26,7 +26,7 @@ CREATE DATABASE ptap_ia;
 ```
 
 ### Paso 2. Configurar el archivo `.env`
-En la carpeta `servidor_ia`, copie `.env.ejemplo` como `.env` y complete:
+En la carpeta `backend/` (en la raíz del repositorio), copie `.env.ejemplo` como `.env` y complete:
 ```
 DB_HOST=localhost
 DB_PUERTO=5432
@@ -46,7 +46,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 
 ### Paso 3. Instalar dependencias
 ```powershell
-cd servidor_ia
+cd backend
 npm install
 ```
 

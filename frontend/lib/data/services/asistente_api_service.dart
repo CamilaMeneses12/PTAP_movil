@@ -31,7 +31,7 @@ class AsistenteApiException implements Exception {
   String toString() => mensaje;
 }
 
-/// Cliente de la API del servidor de la planta (NestJS + PostgreSQL, ver servidor_ia/).
+/// Cliente de la API del servidor de la planta (NestJS + PostgreSQL, ver backend/ en la raíz del repositorio).
 /// La app lo usa solo para la pantalla "Servidor MCP"; el chat usa DeepSeek.
 class AsistenteApiService {
   final String urlBase;

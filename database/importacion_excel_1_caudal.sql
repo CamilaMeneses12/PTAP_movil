@@ -1,10 +1,10 @@
 -- ==============================================================================
 -- IMPORTACIÓN DE LOS EXCEL DE LA CARPETA formatos/ — 1 de 3: caudal de la Quebrada La Seca
 -- Crea la tabla caudales_historicos con 25 caudales mensuales y agrega el aforo completo del 23/10/2026.
--- Generado por tool/importar_formatos_excel.py el 30/11/2026. No editar a mano.
+-- Generado por database/importar_formatos_excel.py el 02/12/2026. No editar a mano.
 -- Ejecutar en Supabase › SQL Editor, en orden (1, 2, 3). Es seguro ejecutarlo de nuevo:
 -- cada registro tiene un id fijo y lo que ya está no se duplica.
--- Quedan a nombre del operario juanpadra@gmail.com (created_by y responsable). Revise formatos/REPORTE_IMPORTACION.md.
+-- Quedan a nombre del operario juanpadra@gmail.com (created_by y responsable). Revise docs/REPORTE_IMPORTACION.md.
 -- ==============================================================================
 
 create table if not exists public.caudales_historicos (

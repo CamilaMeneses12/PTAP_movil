@@ -1,17 +1,17 @@
 # Reporte de importación de los Excel de `formatos/`
 
-Generado el 30/11/2026 por `tool/importar_formatos_excel.py`.
+Generado el 02/12/2026 por `database/importar_formatos_excel.py`.
 
 ## Resumen
 
 | Qué | Cantidad | Archivo SQL |
 |---|---|---|
-| Caudales mensuales históricos | 25 | `supabase/importacion_excel_1_caudal.sql` |
-| Aforo completo (23/10/2026, 8.87 L/s) | 1 | `supabase/importacion_excel_1_caudal.sql` |
-| Registros DO-F-070 (calidad del agua) | 267 | `supabase/importacion_excel_2_calidad_agua.sql` |
-| Mediciones en puntos de la red | 927 | `supabase/importacion_excel_2_calidad_agua.sql` |
-| Jornadas de medidores | 285 | `supabase/importacion_excel_3_medidores.sql` |
-| Lecturas de medidores | 2354 | `supabase/importacion_excel_3_medidores.sql` |
+| Caudales mensuales históricos | 25 | `database/importacion_excel_1_caudal.sql` |
+| Aforo completo (23/10/2026, 8.87 L/s) | 1 | `database/importacion_excel_1_caudal.sql` |
+| Registros DO-F-070 (calidad del agua) | 267 | `database/importacion_excel_2_calidad_agua.sql` |
+| Mediciones en puntos de la red | 927 | `database/importacion_excel_2_calidad_agua.sql` |
+| Jornadas de medidores | 285 | `database/importacion_excel_3_medidores.sql` |
+| Lecturas de medidores | 2354 | `database/importacion_excel_3_medidores.sql` |
 
 Registros DO-F-070 con algún valor fuera de rango: 179.
 

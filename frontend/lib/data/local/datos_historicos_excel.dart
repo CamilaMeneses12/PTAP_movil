@@ -8,7 +8,7 @@ import '../models/registro_fisicoquimico.dart';
 
 /// Registros reales de los Excel de la carpeta formatos/ (DO-F-070 y medidores), empaquetados
 /// en la app. Solo se usan cuando la app funciona sin Supabase; con Supabase los mismos datos
-/// están en la base (supabase/importacion_excel_*.sql). Se generan con tool/importar_formatos_excel.py.
+/// están en la base (database/importacion_excel_*.sql). Se generan con database/importar_formatos_excel.py.
 class DatosHistoricosExcel {
   static const String archivo = 'assets/datos/historico_excel.json';
 
