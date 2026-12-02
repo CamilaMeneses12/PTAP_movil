@@ -486,3 +486,24 @@ create policy "Solo admin elimina fotos de lecturas"
     on storage.objects for delete
     to authenticated
     using (bucket_id = 'lecturas-medidores' and public.obtener_rol_actual() = 'administrador');
+
+-- ==============================================================================
+-- CAUDALES HISTÓRICOS DE LA QUEBRADA LA SECA (solo L/s, sin mediciones de aforo)
+-- Los datos se cargan con supabase/importacion_excel_1_caudal.sql
+-- ==============================================================================
+create table if not exists public.caudales_historicos (
+    id uuid primary key default gen_random_uuid(),
+    fecha date not null unique,
+    caudal_l_s numeric(10,3) not null check (caudal_l_s >= 0),
+    fuente text,
+    created_at timestamptz not null default now()
+);
+alter table public.caudales_historicos enable row level security;
+drop policy if exists "Usuarios autenticados ven el caudal histórico" on public.caudales_historicos;
+create policy "Usuarios autenticados ven el caudal histórico"
+    on public.caudales_historicos for select to authenticated using (true);
+drop policy if exists "El administrador gestiona el caudal histórico" on public.caudales_historicos;
+create policy "El administrador gestiona el caudal histórico"
+    on public.caudales_historicos for all to authenticated
+    using (public.obtener_rol_actual() = 'administrador')
+    with check (public.obtener_rol_actual() = 'administrador');

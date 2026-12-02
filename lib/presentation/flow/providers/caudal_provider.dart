@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/foundation.dart';
 import '../../../data/models/aforo_caudal_modelo.dart';
+import '../../../data/models/caudal_historico_modelo.dart';
 import '../../../data/repositories/caudal_repository.dart';
 
 /// Proveedor de estado para el monitoreo y cálculo de Caudal en la Quebrada La Seca
@@ -35,37 +36,45 @@ class CaudalProvider extends ChangeNotifier {
     cargarAforos();
   }
 
-  /// Caudal más reciente registrado
+  List<CaudalHistorico> _historico = [];
+
+  /// Caudales históricos del Excel (solo L/s, sin mediciones de aforo).
+  List<CaudalHistorico> get historico => _historico;
+
+  /// Aforos y caudales históricos juntos, del más antiguo al más reciente (gráfica e indicadores).
+  List<PuntoCaudal> get serie {
+    final puntos = [
+      for (final h in _historico) PuntoCaudal(fecha: h.fecha, caudalLS: h.caudalLS, esAforo: false),
+      for (final a in _aforos) PuntoCaudal(fecha: a.fecha, caudalLS: a.caudalLS, esAforo: true),
+    ]..sort((a, b) => a.fecha.compareTo(b.fecha));
+    return puntos;
+  }
+
+  /// Último aforo registrado (con mediciones).
   AforoCaudal? get ultimoAforo => _aforos.isNotEmpty ? _aforos.last : null;
 
-  /// Caudal promedio histórico en L/s (fórmula Excel AVERAGE: ~19.36 L/s)
+  /// Caudal promedio de toda la serie (aforos e históricos) en L/s.
   double get caudalPromedioLS {
-    if (_aforos.isEmpty) return 0.0;
-    final suma = _aforos.fold<double>(0.0, (acc, a) => acc + a.caudalLS);
-    return suma / _aforos.length;
+    final s = serie;
+    if (s.isEmpty) return 0.0;
+    return s.fold<double>(0.0, (acc, p) => acc + p.caudalLS) / s.length;
   }
 
-  /// Caudal máximo histórico
   double get caudalMaximoLS {
-    if (_aforos.isEmpty) return 0.0;
-    return _aforos.map((a) => a.caudalLS).reduce((a, b) => a > b ? a : b);
+    final s = serie;
+    return s.isEmpty ? 0.0 : s.map((p) => p.caudalLS).reduce((a, b) => a > b ? a : b);
   }
 
-  /// Caudal mínimo histórico
   double get caudalMinimoLS {
-    if (_aforos.isEmpty) return 0.0;
-    return _aforos.map((a) => a.caudalLS).reduce((a, b) => a < b ? a : b);
+    final s = serie;
+    return s.isEmpty ? 0.0 : s.map((p) => p.caudalLS).reduce((a, b) => a < b ? a : b);
   }
 
-  /// Puntos formateados para el gráfico de líneas de fl_chart
+  /// Puntos de la gráfica de líneas (índice en [serie], caudal en L/s).
   List<FlSpot> get spotsGrafica {
-    final spots = <FlSpot>[];
-    for (int i = 0; i < _aforos.length; i++) {
-      spots.add(FlSpot(i.toDouble(), _aforos[i].caudalLS));
-    }
-    return spots;
+    final s = serie;
+    return [for (int i = 0; i < s.length; i++) FlSpot(i.toDouble(), s[i].caudalLS)];
   }
-
   /// Carga todos los aforos
   Future<void> cargarAforos() async {
     _cargando = true;
@@ -74,6 +83,7 @@ class CaudalProvider extends ChangeNotifier {
 
     try {
       _aforos = await _repositorio.obtenerAforos();
+      _historico = await _repositorio.obtenerHistorico();
       _pendientes = await _repositorio.contarPendientes();
     } catch (e) {
       _mensajeError = 'Error al cargar aforos: $e';

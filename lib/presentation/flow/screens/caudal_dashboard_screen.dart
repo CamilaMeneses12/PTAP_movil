@@ -24,6 +24,7 @@ class _CaudalDashboardScreenState extends State<CaudalDashboardScreen> {
     final authProvider = context.watch<SesionUsuarioProvider>();
     final caudalProvider = context.watch<CaudalProvider>();
     final aforos = caudalProvider.aforos;
+    final serie = caudalProvider.serie;
     final puedeRegistrar = authProvider.perfil?.puedeEditar ?? false;
 
     final ultimo = caudalProvider.ultimoAforo;
@@ -69,7 +70,7 @@ class _CaudalDashboardScreenState extends State<CaudalDashboardScreen> {
                     child: _TarjetaIndicador(
                       titulo: 'Promedio Histórico',
                       valor: '${promedio.toStringAsFixed(1)} L/s',
-                      subtitulo: '${aforos.length} aforos',
+                      subtitulo: '${serie.length} registros',
                       color: AppColors.senaAzul,
                       icono: Icons.analytics_outlined,
                     ),
@@ -164,7 +165,7 @@ class _CaudalDashboardScreenState extends State<CaudalDashboardScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Quebrada La Seca - Serie mensual continua',
+                          'Quebrada La Seca · ● aforos registrados  ○ caudal histórico (Excel)',
                           style: TextStyle(
                             fontSize: 11,
                             color: AppColors.textoSecundario,
@@ -173,7 +174,7 @@ class _CaudalDashboardScreenState extends State<CaudalDashboardScreen> {
                         const SizedBox(height: 24),
                         SizedBox(
                           height: 240,
-                          child: aforos.isEmpty
+                          child: serie.isEmpty
                               ? const Center(child: Text('Sin datos de aforo'))
                               : LineChart(
                                   LineChartData(
@@ -203,12 +204,12 @@ class _CaudalDashboardScreenState extends State<CaudalDashboardScreen> {
                                         sideTitles: SideTitles(
                                           showTitles: true,
                                           reservedSize: 24,
-                                          interval: (aforos.length / 5).clamp(1.0, 10.0),
+                                          interval: (serie.length / 5).clamp(1.0, 10.0),
                                           getTitlesWidget: (val, meta) {
                                             final idx = val.toInt();
-                                            if (idx >= 0 && idx < aforos.length) {
+                                            if (idx >= 0 && idx < serie.length) {
                                               return Text(
-                                                DateFormat('MM/yy').format(aforos[idx].fecha),
+                                                DateFormat('MM/yy').format(serie[idx].fecha),
                                                 style: const TextStyle(
                                                   fontSize: 9,
                                                   color: Colors.grey,
@@ -242,13 +243,16 @@ class _CaudalDashboardScreenState extends State<CaudalDashboardScreen> {
                                         isStrokeCapRound: true,
                                         dotData: FlDotData(
                                           show: true,
-                                          getDotPainter: (spot, percent, bar, index) =>
-                                              FlDotCirclePainter(
-                                            radius: 3.5,
-                                            color: AppColors.aguaPrimario,
-                                            strokeColor: Colors.white,
-                                            strokeWidth: 1.5,
-                                          ),
+                                          // Aforo registrado: punto lleno. Caudal histórico del Excel: punto hueco.
+                                          getDotPainter: (spot, percent, bar, index) {
+                                            final esAforo = index < serie.length && serie[index].esAforo;
+                                            return FlDotCirclePainter(
+                                              radius: esAforo ? 4.5 : 3.5,
+                                              color: esAforo ? AppColors.aguaPrimario : AppColors.blanco,
+                                              strokeColor: AppColors.aguaPrimario,
+                                              strokeWidth: esAforo ? 1.5 : 2,
+                                            );
+                                          },
                                         ),
                                         belowBarData: BarAreaData(
                                           show: true,
@@ -268,9 +272,9 @@ class _CaudalDashboardScreenState extends State<CaudalDashboardScreen> {
                                         getTooltipItems: (touchedSpots) {
                                           return touchedSpots.map((spot) {
                                             final idx = spot.spotIndex;
-                                            final a = aforos[idx];
+                                            final a = serie[idx];
                                             return LineTooltipItem(
-                                              '${DateFormat('dd/MM/yyyy').format(a.fecha)}\n${a.caudalLS.toStringAsFixed(2)} L/s',
+                                              '${DateFormat('dd/MM/yyyy').format(a.fecha)}\n${a.caudalLS.toStringAsFixed(2)} L/s · ${a.esAforo ? 'aforo' : 'histórico'}',
                                               const TextStyle(
                                                 color: Colors.white,
                                                 fontWeight: FontWeight.bold,

@@ -5,6 +5,7 @@ import '../../core/utils/mapa_supabase.dart';
 import '../../core/utils/identificador.dart';
 import '../../core/utils/supabase_config.dart';
 import '../local/cache_sincronizable.dart';
+import '../local/datos_historicos_excel.dart';
 import '../local/serializacion_local.dart';
 import '../services/foto_lectura_service.dart';
 import '../models/medidores_modelos.dart';
@@ -23,105 +24,6 @@ class MedidoresRepository {
     const Medidor(id: 8, codigo: 'MIC-08', nombre: 'GASTRONOMIA', tipo: 'micromedidor', orden: 8),
     const Medidor(id: 9, codigo: 'MAC-01', nombre: 'MACRO MEDIDOR', tipo: 'macromedidor', orden: 9),
   ];
-
-  final List<JornadaMedidores> _jornadasMemoria = [];
-
-  MedidoresRepository() {
-    _cargarDatosSemillaExcel();
-  }
-
-  void _cargarDatosSemillaExcel() {
-    // Fila 19 del Excel (17 de Febrero de 2025)
-    // Lecturas base y consumos calculados
-    final jornada17Feb = JornadaMedidores(
-      id: 'jornada-excel-17feb',
-      fecha: DateTime(2025, 2, 17),
-      hora: '09:40',
-      responsableLectura: 'Operario PTAP',
-      observaciones: 'Lectura inicial del ciclo de operación.',
-      consumoTotalMicros: 10.5369,
-      consumoMacromedidor: 16.3900,
-      aguaNoRegistrada: 5.8531,
-      createdBy: 'operario-1',
-      createdAt: DateTime(2025, 2, 17, 9, 40),
-      lecturas: const [
-        LecturaMedidor(
-          medidorId: 1,
-          medidorNombre: 'ENCC',
-          tipoMedidor: 'micromedidor',
-          lecturaActual: 829.1496,
-          lecturaAnterior: 828.7891,
-          consumo: 0.3605,
-        ),
-        LecturaMedidor(
-          medidorId: 2,
-          medidorNombre: 'SENNOVA',
-          tipoMedidor: 'micromedidor',
-          lecturaActual: 2810.2901,
-          lecturaAnterior: 2807.6805,
-          consumo: 2.6096,
-        ),
-        LecturaMedidor(
-          medidorId: 3,
-          medidorNombre: 'LABORATORIOS',
-          tipoMedidor: 'micromedidor',
-          lecturaActual: 346.2334,
-          lecturaAnterior: 346.0151,
-          consumo: 0.2183,
-        ),
-        LecturaMedidor(
-          medidorId: 4,
-          medidorNombre: 'BIOCABAÑA',
-          tipoMedidor: 'micromedidor',
-          lecturaActual: 757.0477,
-          lecturaAnterior: 756.2597,
-          consumo: 0.7880,
-        ),
-        LecturaMedidor(
-          medidorId: 5,
-          medidorNombre: 'CAFETERIA',
-          tipoMedidor: 'micromedidor',
-          lecturaActual: 39.5338,
-          lecturaAnterior: 39.5338,
-          consumo: 0.0000,
-        ),
-        LecturaMedidor(
-          medidorId: 6,
-          medidorNombre: 'PECUARIA',
-          tipoMedidor: 'micromedidor',
-          lecturaActual: 605.2280,
-          lecturaAnterior: 602.0040,
-          consumo: 3.2240,
-        ),
-        LecturaMedidor(
-          medidorId: 7,
-          medidorNombre: 'AGROINDUSTRIA',
-          tipoMedidor: 'micromedidor',
-          lecturaActual: 92.4428,
-          lecturaAnterior: 91.8120,
-          consumo: 0.6308,
-        ),
-        LecturaMedidor(
-          medidorId: 8,
-          medidorNombre: 'GASTRONOMIA',
-          tipoMedidor: 'micromedidor',
-          lecturaActual: 2479.5432,
-          lecturaAnterior: 2476.8375,
-          consumo: 2.7057,
-        ),
-        LecturaMedidor(
-          medidorId: 9,
-          medidorNombre: 'MACRO MEDIDOR',
-          tipoMedidor: 'macromedidor',
-          lecturaActual: 4571.1700,
-          lecturaAnterior: 4554.7800,
-          consumo: 16.3900,
-        ),
-      ],
-    );
-
-    _jornadasMemoria.add(jornada17Feb);
-  }
 
   /// Retorna la lista oficial de medidores
   List<Medidor> obtenerMedidores() => medidoresOficiales;
@@ -147,11 +49,11 @@ class MedidoresRepository {
 
   /// Obtiene la última lectura conocida para cada medidor para auto-llenar el formulario
   Map<int, double> obtenerUltimasLecturas() {
+    // La más reciente de cada medidor, aunque ese medidor no se haya leído en la última jornada.
     final mapa = <int, double>{};
-    final base = _conocidas.isNotEmpty ? _conocidas : _jornadasMemoria;
-    if (base.isNotEmpty) {
-      for (final l in base.first.lecturas) {
-        mapa[l.medidorId] = l.lecturaActual;
+    for (final jornada in _conocidas) {
+      for (final l in jornada.lecturas) {
+        mapa.putIfAbsent(l.medidorId, () => l.lecturaActual);
       }
     }
     return mapa;
@@ -161,7 +63,8 @@ class MedidoresRepository {
   /// Sin conexión devuelve la última copia guardada en el celular más lo pendiente de subir.
   Future<List<JornadaMedidores>> obtenerJornadas() async {
     if (!SupabaseConfig.estaInicializado) {
-      return _conocidas = _ordenadas([...await _cache.todos(), ..._jornadasMemoria]);
+      // Sin Supabase: lo guardado en el celular más los registros reales del Excel (formatos/).
+      return _conocidas = _ordenadas([...await _cache.todos(), ...await DatosHistoricosExcel.jornadas()]);
     }
 
     try {

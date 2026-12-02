@@ -44,27 +44,39 @@ void main() {
       expect(deserializado.caudalLS, 8.87);
     });
 
-    test('CaudalRepository contiene la serie histórica mensual del Excel', () async {
+    test('El histórico mensual del Excel no se presenta como aforos inventados', () async {
       final repo = CaudalRepository();
       final aforos = await repo.obtenerAforos();
+      final historico = await repo.obtenerHistorico();
 
-      expect(aforos.length, greaterThanOrEqualTo(25));
-      expect(aforos.first.caudalLS, 24.0); // Febrero 2025
+      // Solo el aforo completo del 23/10/2026, con sus mediciones reales.
+      expect(aforos, hasLength(1));
+      expect(aforos.single.fecha, DateTime(2026, 10, 23));
+      expect(aforos.single.tiempo1S, 7.55);
+      expect(aforos.single.caudalLS, closeTo(8.874, 0.001));
+
+      // Los caudales mensuales van aparte, solo con fecha y L/s.
+      expect(historico, hasLength(25));
+      expect(historico.first.fecha, DateTime(2025, 2, 1));
+      expect(historico.first.caudalLS, 24.0);
     });
 
-    test('CaudalProvider calcula estadísticas y spots para gráfica fl_chart', () async {
+    test('CaudalProvider calcula estadísticas y spots con aforos e histórico', () async {
       final provider = CaudalProvider();
       await provider.cargarAforos();
 
-      expect(provider.aforos.isNotEmpty, isTrue);
-      // El promedio en el Excel es 19.36 L/s
-      expect(provider.caudalPromedioLS, closeTo(19.36, 1.0));
-      expect(provider.caudalMaximoLS, closeTo(32.0, 0.5));
-      expect(provider.caudalMinimoLS, closeTo(8.4, 0.5));
+      expect(provider.aforos, hasLength(1));
+      expect(provider.serie, hasLength(26));
+      expect(provider.serie.where((p) => p.esAforo), hasLength(1));
+      // El promedio en el Excel es 19.36 L/s (26 valores)
+      expect(provider.caudalPromedioLS, closeTo(19.36, 0.05));
+      expect(provider.caudalMaximoLS, 32.0);
+      expect(provider.caudalMinimoLS, 8.4);
 
       final spots = provider.spotsGrafica;
-      expect(spots.length, provider.aforos.length);
+      expect(spots.length, provider.serie.length);
       expect(spots.first.y, 24.0);
+      expect(spots.last.y, closeTo(8.874, 0.001));
     });
   });
 }

@@ -26,7 +26,11 @@ class EstadisticasPerfil {
   /// El registro pertenece al usuario si lo creó (created_by) o figura como responsable.
   static bool esDelUsuario(ItemHistorial item, UsuarioPerfil perfil) {
     final creador = item.creadoPorId;
-    if (creador != null && creador.isNotEmpty && creador == perfil.id) return true;
+    if (creador != null && creador.isNotEmpty) {
+      if (creador == perfil.id) return true;
+      // Registros del Excel empaquetados en la app (modo sin Supabase): se marcan con el correo.
+      if (perfil.correo.isNotEmpty && creador.toLowerCase() == perfil.correo.trim().toLowerCase()) return true;
+    }
     final nombre = perfil.nombreCompleto.trim().toLowerCase();
     return nombre.isNotEmpty && item.responsable.trim().toLowerCase() == nombre;
   }

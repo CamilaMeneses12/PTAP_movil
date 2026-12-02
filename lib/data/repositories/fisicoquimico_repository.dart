@@ -4,76 +4,14 @@ import '../../core/utils/identificador.dart';
 import '../../core/utils/supabase_config.dart';
 import '../../domain/catalogos/puntos_control_red.dart';
 import '../local/cache_sincronizable.dart';
+import '../local/datos_historicos_excel.dart';
 import '../local/serializacion_local.dart';
 import '../models/registro_fisicoquimico.dart';
 
 /// Repositorio para la gestión del formato DO-F-070 en Supabase
 class FisicoquimicoRepository {
-  // Registro de ejemplo del formato Excel: solo se muestra cuando Supabase no está configurado.
-  final List<RegistroFisicoquimico> _registrosMemoria = [];
-
-  FisicoquimicoRepository() {
-    _cargarDatosSemillaMemoria();
-  }
-
-  void _cargarDatosSemillaMemoria() {
-    // Registro de ejemplo basado fielmente en la fila 11 del formato Excel DO-F-070
-    final registroEjemplo = RegistroFisicoquimico(
-      id: 'semilla-01',
-      fecha: DateTime(2025, 2, 21),
-      hora: '01:20',
-      regional: 'Distrito Capital',
-      centroFormacion: 'Centro de Tecnologías Agroindustriales',
-      sede: 'Sede Principal',
-      crudaCaudalEntrada: 0.7,
-      crudaPh: 8.0,
-      crudaTurbidez: 4.68,
-      crudaColor: 15.0,
-      crudaDosisCoagulante: '0.2',
-      filtradaTurbidez: 0.92,
-      filtradaPh: 7.6,
-      cloradaTurbidez: 1.61,
-      cloradaPh: 7.9,
-      cloradaColorAparente: 15.0,
-      cloradaCloroResidual: 2.5, // Fuera de rango (> 2.0 mg/L)
-      fueraDeRango: true,
-      observaciones: 'Cloro residual ligeramente alto en salida de cloración.',
-      responsableNombre: 'Diego Calderón',
-      createdBy: 'operario-1',
-      createdAt: DateTime(2025, 2, 21, 1, 20),
-      puntosControl: const [
-        MedicionPuntoControl(
-          areaNombre: 'Biocabaña',
-          turbidez: 0.0,
-          ph: 7.7,
-          colorAparente: 10.0,
-          cloroResidual: 1.98,
-        ),
-        MedicionPuntoControl(
-          areaNombre: 'Agroindustria',
-          turbidez: 0.92,
-          ph: 8.0,
-          colorAparente: 10.0,
-          cloroResidual: 1.95,
-        ),
-        MedicionPuntoControl(
-          areaNombre: 'Gastronomia',
-          turbidez: 0.24,
-          ph: 7.9,
-          colorAparente: 10.0,
-          cloroResidual: 1.5,
-        ),
-        MedicionPuntoControl(
-          areaNombre: 'ENCC',
-          turbidez: 0.0,
-          ph: 8.0,
-          colorAparente: 0.0,
-          cloroResidual: 1.29,
-        ),
-      ],
-    );
-    _registrosMemoria.add(registroEjemplo);
-  }
+  /// Registros borrados en esta sesión sin Supabase (los del Excel vienen del archivo de la app).
+  final Set<String> _borradosLocales = {};
 
   /// Puntos de muestreo por defecto según el formato Excel
   List<String> obtenerPuntosMuestreoDefecto() => PuntosControlRed.nombres;
@@ -98,7 +36,9 @@ class FisicoquimicoRepository {
   /// Sin conexión devuelve la última copia guardada en el celular más lo pendiente de subir.
   Future<List<RegistroFisicoquimico>> obtenerRegistros() async {
     if (!SupabaseConfig.estaInicializado) {
-      return _ordenados([...await _cache.todos(), ..._registrosMemoria]);
+      // Sin Supabase: lo guardado en el celular más los registros reales del Excel (formatos/).
+      final excel = await DatosHistoricosExcel.fisicoquimicos();
+      return _ordenados([...await _cache.todos(), ...excel.where((r) => !_borradosLocales.contains(r.id))]);
     }
 
     try {
@@ -188,7 +128,7 @@ class FisicoquimicoRepository {
 
   /// Elimina un registro por ID
   Future<bool> eliminarRegistro(String id) async {
-    _registrosMemoria.removeWhere((r) => r.id == id);
+    _borradosLocales.add(id);
     await _cache.eliminar(id);
 
     if (!SupabaseConfig.estaInicializado) return true;

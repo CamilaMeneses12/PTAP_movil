@@ -1,107 +1,90 @@
 import 'package:flutter/foundation.dart';
 import '../../core/utils/mapa_supabase.dart';
 import '../../core/utils/supabase_config.dart';
+import '../local/almacen_local.dart';
 import '../local/cache_sincronizable.dart';
 import '../local/serializacion_local.dart';
 import '../models/aforo_caudal_modelo.dart';
+import '../models/caudal_historico_modelo.dart';
 
 /// Repositorio para la gestión de aforos de caudal de la quebrada La Seca
 class CaudalRepository {
-  final List<AforoCaudal> _aforosMemoria = [];
+  /// Caudales mensuales reales del Excel "Tabla de Calculo Caudal Quebrada la seca - V4".
+  /// En Supabase están en la tabla caudales_historicos (supabase/importacion_excel_1_caudal.sql);
+  /// esta copia solo se usa si la app funciona sin Supabase.
+  static final List<CaudalHistorico> historicoExcel = [
+    for (final (anio, mes, dia, ls) in const [
+      (2025, 2, 1, 24.0), (2025, 3, 1, 29.2), (2025, 4, 1, 30.0), (2025, 5, 1, 23.0), (2025, 6, 1, 28.0),
+      (2025, 7, 1, 32.0), (2025, 8, 1, 21.0), (2025, 9, 1, 22.0), (2025, 10, 1, 21.0), (2025, 11, 1, 21.0),
+      (2025, 12, 1, 22.0), (2026, 2, 1, 26.0), (2026, 3, 1, 21.0), (2026, 4, 1, 27.2), (2026, 5, 6, 19.2),
+      (2026, 5, 29, 16.0), (2026, 6, 1, 14.0), (2026, 6, 30, 11.0), (2026, 7, 1, 17.0), (2026, 7, 31, 11.0),
+      (2026, 8, 1, 14.0), (2026, 8, 28, 18.0), (2026, 9, 1, 8.6), (2026, 9, 25, 10.0), (2026, 10, 1, 8.4),
+    ])
+      CaudalHistorico(fecha: DateTime(anio, mes, dia), caudalLS: ls),
+  ];
 
-  CaudalRepository() {
-    _cargarSerieHistoricaExcel();
-  }
+  /// Único aforo completo del Excel (23/10/2026), con sus mediciones reales.
+  static final AforoCaudal aforoExcel = () {
+    const ancho = 0.41, dist = 3.0, factor = 0.80;
+    const p = [0.09, 0.06, 0.05, 0.06];
+    const t = [7.55, 5.66, 8.59, 7.03];
+    final profProm = p.reduce((a, b) => a + b) / 4;
+    final tiempoProm = t.reduce((a, b) => a + b) / 4;
+    final area = ancho * profProm;
+    final velSup = dist / tiempoProm;
+    final velCor = velSup * factor;
+    final q = area * velCor;
+    return AforoCaudal(
+      id: 'aforo-excel-2026-10-23',
+      fecha: DateTime(2026, 10, 23),
+      hora: '00:00',
+      anchoCauceM: ancho,
+      profundidad1M: p[0],
+      profundidad2M: p[1],
+      profundidad3M: p[2],
+      profundidad4M: p[3],
+      distanciaFlotadorM: dist,
+      tiempo1S: t[0],
+      tiempo2S: t[1],
+      tiempo3S: t[2],
+      tiempo4S: t[3],
+      factorCorreccion: factor,
+      profundidadPromedioM: profProm,
+      areaSeccionM2: area,
+      tiempoPromedioS: tiempoProm,
+      velocidadSuperficialMS: velSup,
+      velocidadCorregidaMS: velCor,
+      caudalM3S: q,
+      caudalM3H: q * 3600,
+      caudalLS: q * 1000,
+      caudalLH: q * 1000 * 3600,
+      observaciones: 'Aforo de la Tabla de Cálculo Caudal Quebrada La Seca V4 (Excel). La hora no quedó registrada.',
+      createdBy: 'excel',
+      createdAt: DateTime(2026, 10, 23),
+    );
+  }();
 
-  void _cargarSerieHistoricaExcel() {
-    // Serie histórica mensual extraída exactamente de las filas 34 a 59 del Excel:
-    // "Tabla de Calculo Caudal Quebrada la seca - V4 (1).xlsx"
-    final datosExcel = <Map<String, dynamic>>[
-      {'fecha': DateTime(2025, 2, 1), 'caudal': 24.0},
-      {'fecha': DateTime(2025, 3, 1), 'caudal': 29.2},
-      {'fecha': DateTime(2025, 4, 1), 'caudal': 30.0},
-      {'fecha': DateTime(2025, 5, 1), 'caudal': 23.0},
-      {'fecha': DateTime(2025, 6, 1), 'caudal': 28.0},
-      {'fecha': DateTime(2025, 7, 1), 'caudal': 32.0},
-      {'fecha': DateTime(2025, 8, 1), 'caudal': 21.0},
-      {'fecha': DateTime(2025, 9, 1), 'caudal': 22.0},
-      {'fecha': DateTime(2025, 10, 1), 'caudal': 21.0},
-      {'fecha': DateTime(2025, 11, 1), 'caudal': 21.0},
-      {'fecha': DateTime(2025, 12, 1), 'caudal': 22.0},
-      {'fecha': DateTime(2026, 2, 1), 'caudal': 26.0},
-      {'fecha': DateTime(2026, 3, 1), 'caudal': 21.0},
-      {'fecha': DateTime(2026, 4, 1), 'caudal': 27.2},
-      {'fecha': DateTime(2026, 5, 6), 'caudal': 19.2},
-      {'fecha': DateTime(2026, 5, 29), 'caudal': 16.0},
-      {'fecha': DateTime(2026, 6, 1), 'caudal': 14.0},
-      {'fecha': DateTime(2026, 6, 30), 'caudal': 11.0},
-      {'fecha': DateTime(2026, 7, 1), 'caudal': 17.0},
-      {'fecha': DateTime(2026, 7, 31), 'caudal': 11.0},
-      {'fecha': DateTime(2026, 8, 1), 'caudal': 14.0},
-      {'fecha': DateTime(2026, 8, 28), 'caudal': 18.0},
-      {'fecha': DateTime(2026, 9, 1), 'caudal': 8.6},
-      {'fecha': DateTime(2026, 9, 25), 'caudal': 10.0},
-      {'fecha': DateTime(2026, 10, 1), 'caudal': 8.4},
-      {
-        'fecha': DateTime(2026, 10, 23),
-        'caudal': 8.874,
-        'ancho': 0.41,
-        'p1': 0.09, 'p2': 0.06, 'p3': 0.05, 'p4': 0.06,
-        'dist': 3.0,
-        't1': 7.55, 't2': 5.66, 't3': 8.59, 't4': 7.03,
-        'observacion': 'Aforo detallado quebrada abastecedora La Seca.'
-      },
-    ];
+  static const _coleccionHistorico = 'caudales_historicos';
 
-    for (int i = 0; i < datosExcel.length; i++) {
-      final item = datosExcel[i];
-      final fecha = item['fecha'] as DateTime;
-      final caudalLS = (item['caudal'] as num).toDouble();
-      final caudalM3S = caudalLS / 1000.0;
-      final caudalM3H = caudalM3S * 3600.0;
-      final caudalLH = caudalLS * 3600.0;
-
-      final ancho = (item['ancho'] as num?)?.toDouble() ?? 0.41;
-      final p1 = (item['p1'] as num?)?.toDouble() ?? 0.09;
-      final p2 = (item['p2'] as num?)?.toDouble() ?? 0.06;
-      final p3 = (item['p3'] as num?)?.toDouble() ?? 0.05;
-      final p4 = (item['p4'] as num?)?.toDouble() ?? 0.06;
-      final dist = (item['dist'] as num?)?.toDouble() ?? 3.0;
-      final t1 = (item['t1'] as num?)?.toDouble() ?? 7.55;
-      final t2 = (item['t2'] as num?)?.toDouble() ?? 5.66;
-      final t3 = (item['t3'] as num?)?.toDouble() ?? 8.59;
-      final t4 = (item['t4'] as num?)?.toDouble() ?? 7.03;
-
-      _aforosMemoria.add(
-        AforoCaudal(
-          id: 'aforo-excel-$i',
-          fecha: fecha,
-          hora: '10:00',
-          anchoCauceM: ancho,
-          profundidad1M: p1,
-          profundidad2M: p2,
-          profundidad3M: p3,
-          profundidad4M: p4,
-          distanciaFlotadorM: dist,
-          tiempo1S: t1,
-          tiempo2S: t2,
-          tiempo3S: t3,
-          tiempo4S: t4,
-          factorCorreccion: 0.80,
-          profundidadPromedioM: (p1 + p2 + p3 + p4) / 4.0,
-          areaSeccionM2: ancho * ((p1 + p2 + p3 + p4) / 4.0),
-          tiempoPromedioS: (t1 + t2 + t3 + t4) / 4.0,
-          velocidadSuperficialMS: dist / ((t1 + t2 + t3 + t4) / 4.0),
-          velocidadCorregidaMS: (dist / ((t1 + t2 + t3 + t4) / 4.0)) * 0.80,
-          caudalM3S: caudalM3S,
-          caudalM3H: caudalM3H,
-          caudalLS: caudalLS,
-          caudalLH: caudalLH,
-          observaciones: item['observacion'] as String?,
-          createdBy: 'operario-1',
-          createdAt: fecha,
-        ),
-      );
+  /// Caudales históricos (solo L/s). Sin conexión, la última copia guardada en el celular.
+  Future<List<CaudalHistorico>> obtenerHistorico() async {
+    if (!SupabaseConfig.estaInicializado) return historicoExcel;
+    try {
+      final res = await SupabaseConfig.cliente
+          .from('caudales_historicos')
+          .select('fecha, caudal_l_s')
+          .order('fecha', ascending: true);
+      final lista = (res as List).map((m) => CaudalHistorico.fromMap(m as Map<String, dynamic>)).toList();
+      await AlmacenLocal.instancia.guardarLista(_coleccionHistorico, [for (final h in lista) h.toMap()]);
+      return lista;
+    } catch (e) {
+      debugPrint('No se pudo leer el caudal histórico de Supabase, se usa la copia del celular: $e');
+      try {
+        final guardados = await AlmacenLocal.instancia.leerLista(_coleccionHistorico);
+        return [for (final m in guardados) CaudalHistorico.fromMap(Map<String, dynamic>.from(m))];
+      } catch (_) {
+        return const [];
+      }
     }
   }
 
@@ -125,7 +108,7 @@ class CaudalRepository {
   /// Sin conexión devuelve la última copia guardada en el celular más lo pendiente de subir.
   Future<List<AforoCaudal>> obtenerAforos() async {
     if (!SupabaseConfig.estaInicializado) {
-      return _cronologico([..._aforosMemoria, ...await _cache.todos()]);
+      return _cronologico([aforoExcel, ...await _cache.todos()]);
     }
 
     try {
@@ -141,10 +124,8 @@ class CaudalRepository {
     } catch (e) {
       debugPrint('Sin conexión con Supabase, se muestran los aforos guardados en el celular: $e');
     }
-    final locales = await _cache.todos();
-    // Base de datos aún vacía: se muestra la serie histórica del Excel.
-    if (locales.isEmpty) return List.unmodifiable(_aforosMemoria);
-    return _cronologico(locales);
+    // Solo aforos reales: el histórico mensual (sin mediciones) va aparte, en obtenerHistorico().
+    return _cronologico(await _cache.todos());
   }
 
   /// Guarda primero en el celular y luego intenta subirlo. Sin conexión queda pendiente.
