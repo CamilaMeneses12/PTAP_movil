@@ -31,9 +31,14 @@ void main() {
 
         await tester.pump();
 
-        expect(find.text('PLANTA DE TRATAMIENTO\nDE AGUA POTABLE'), findsOneWidget);
-        expect(find.text('Iniciar Sesión'), findsWidgets);
+        expect(find.text('PTAP La Salada'), findsOneWidget);
+        expect(find.text('Planta de Tratamiento de Agua Potable · SENA'), findsOneWidget);
+        expect(find.text('Bienvenido'), findsOneWidget);
+        expect(find.text('Iniciar sesión'), findsOneWidget);
         expect(find.text('Crear nueva cuenta'), findsOneWidget);
+        for (final rol in ['Operario', 'Admin', 'SIGA']) {
+          expect(find.text(rol), findsOneWidget);
+        }
         expect(tester.takeException(), isNull);
       });
     }
