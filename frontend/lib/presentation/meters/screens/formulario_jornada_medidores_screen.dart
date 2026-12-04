@@ -118,7 +118,18 @@ class _FormularioJornadaMedidoresScreenState
   double _parse(TextEditingController c) =>
       double.tryParse(c.text.trim().replaceAll(',', '.')) ?? 0.0;
 
-  // Realiza el balance hídrico automático en tiempo real
+  /// Consumo del medidor mientras se diligencia; null si aún no tiene lectura actual.
+  /// (Sin esto, la lectura vacía contaba como 0 y el consumo salía igual a toda la lectura anterior.)
+  double? _consumoParcial(int medidorId) {
+    final actual = double.tryParse(_actualControllers[medidorId]!.text.trim().replaceAll(',', '.'));
+    if (actual == null) return null;
+    return CalculosMedidores.calcularConsumo(
+      lecturaActual: actual,
+      lecturaAnterior: _parse(_anteriorControllers[medidorId]!),
+    );
+  }
+
+  // Realiza el balance hídrico automático en tiempo real (solo con los medidores ya leídos)
   BalanceMedidores _calcularBalanceVivo() {
     final medidores = context.read<MedidoresProvider>().catalogoMedidores;
 
@@ -126,12 +137,7 @@ class _FormularioJornadaMedidoresScreenState
     double consumoMacro = 0.0;
 
     for (final m in medidores) {
-      final act = _parse(_actualControllers[m.id]!);
-      final ant = _parse(_anteriorControllers[m.id]!);
-      final con = CalculosMedidores.calcularConsumo(
-        lecturaActual: act,
-        lecturaAnterior: ant,
-      );
+      final con = _consumoParcial(m.id) ?? 0.0;
 
       if (m.esMacro) {
         consumoMacro = con;
@@ -479,12 +485,7 @@ class _FormularioJornadaMedidoresScreenState
                 final actCtrl = _actualControllers[m.id]!;
                 final antCtrl = _anteriorControllers[m.id]!;
 
-                final actVal = _parse(actCtrl);
-                final antVal = _parse(antCtrl);
-                final conVal = CalculosMedidores.calcularConsumo(
-                  lecturaActual: actVal,
-                  lecturaAnterior: antVal,
-                );
+                final conVal = _consumoParcial(m.id);
 
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),
@@ -532,7 +533,7 @@ class _FormularioJornadaMedidoresScreenState
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
-                                'Consumo: ${conVal.toStringAsFixed(4)} m³',
+                                conVal == null ? 'Consumo: —' : 'Consumo: ${conVal.toStringAsFixed(4)} m³',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,

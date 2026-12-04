@@ -180,6 +180,7 @@ class _LoginScreenState extends State<LoginScreen> {
               onFieldSubmitted: (_) => cargando ? null : _manejarIngreso(),
               style: TextStyle(fontSize: 15, color: AppColors.textoPrincipal),
               decoration: _decoracionCampo(
+                hint: 'Ingresa tu contraseña',
                 suffixIcon: IconButton(
                   tooltip: _ocultarClave ? 'Mostrar contraseña' : 'Ocultar contraseña',
                   icon: Icon(
@@ -283,7 +284,8 @@ class _Etiqueta extends StatelessWidget {
 class _LoginHeader extends StatelessWidget {
   const _LoginHeader();
 
-  static const double alto = 260;
+  // Más alta que la barra de estado + contenido, para que el logo y el título no queden pegados arriba.
+  static const double alto = 300;
 
   @override
   Widget build(BuildContext context) {
