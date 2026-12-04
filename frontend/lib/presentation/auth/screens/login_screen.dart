@@ -16,6 +16,9 @@ const _bordeCampo = Color(0xFFC9D6E5);
 const _verdeOperario = Color(0xFF15803D);
 const _naranjaSiga = Color(0xFFB45309);
 
+/// Cuánto se monta la tarjeta de bienvenida sobre el borde inferior del encabezado.
+const double _solapeTarjeta = 28;
+
 /// Pantalla de inicio de sesión: encabezado institucional con degradado, tarjeta de acceso
 /// y botones de demostración por rol.
 class LoginScreen extends StatefulWidget {
@@ -98,17 +101,20 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     children: [
                       const _LoginHeader(),
-                      const Spacer(flex: 2),
-                      const SizedBox(height: 20),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 22),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 440),
-                          child: _tarjetaLogin(cargando),
+                      // La tarjeta empieza justo bajo el encabezado y se monta un poco sobre su
+                      // borde inferior (diseño compacto, sin espacio vacío entre los dos).
+                      Transform.translate(
+                        offset: const Offset(0, -_solapeTarjeta),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 22),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 440),
+                            child: _tarjetaLogin(cargando),
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 20),
-                      const Spacer(flex: 3),
+                      const Spacer(),
+                      const SizedBox(height: 16),
                       _AccesoDemo(
                         alOperario: () => _iniciarModoDemo('operario'),
                         alAdmin: () => _iniciarModoDemo('administrador'),
@@ -285,7 +291,7 @@ class _LoginHeader extends StatelessWidget {
   const _LoginHeader();
 
   // Más alta que la barra de estado + contenido, para que el logo y el título no queden pegados arriba.
-  static const double alto = 300;
+  static const double alto = 320;
 
   @override
   Widget build(BuildContext context) {
@@ -319,7 +325,9 @@ class _LoginHeader extends StatelessWidget {
             Align(
               alignment: Alignment.bottomCenter,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 26),
+                // Abajo deja libre lo que la tarjeta se monta sobre el encabezado: el subtítulo
+                // queda completo a la vista.
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 26 + _solapeTarjeta),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
