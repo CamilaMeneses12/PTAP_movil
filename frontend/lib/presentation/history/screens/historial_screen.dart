@@ -5,10 +5,11 @@ import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/routes/app_routes.dart';
-import '../../../domain/telemetria/telemetria_planta.dart';
-import '../../../domain/validators/validador_rangos.dart';
+import '../../../domain/calculations/datos_planta.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../common/widgets/fila_registro.dart';
+import '../../meters/providers/medidores_provider.dart';
+import '../../physicochemical/providers/fisicoquimico_provider.dart';
 import '../../reports/screens/exportar_reportes_screen.dart';
 import '../providers/historial_provider.dart';
 import '../widgets/filtro_historial_sheet.dart';
@@ -23,21 +24,20 @@ class HistorialScreen extends StatefulWidget {
 
 class _HistorialScreenState extends State<HistorialScreen> {
   final TextEditingController _busquedaController = TextEditingController();
-  int _filtroRapido = 0; // 0: Hoy, 1: 7 días, 2: 30 días, 3: Fuera de rango
+  int _filtroRapido = 0; // 0: Todo, 1: 30 días, 2: 90 días, 3: Fuera de rango
   bool _vistaTablaCaudal = true; // Por defecto vista de tabla como el Figma
 
-  /// Cuántos bloques de historial se muestran (cada "Cargar registros anteriores" suma uno).
+  /// Cuántos bloques de filas se muestran (cada "Cargar registros anteriores" suma uno).
   int _bloques = 1;
+  static const int _filasPorBloque = 30;
 
-  static final _f1 = NumberFormat('#,##0.0', 'es_CO');
+  static final _f2 = NumberFormat('#,##0.00', 'es_CO');
   static final _fecha = DateFormat('dd/MM/yyyy');
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _aplicarFiltroAlProveedor(),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _aplicarFiltroAlProveedor());
   }
 
   void _cambiarFiltro(int filtro) {
@@ -48,116 +48,62 @@ class _HistorialScreenState extends State<HistorialScreen> {
     _aplicarFiltroAlProveedor();
   }
 
+  int? get _diasPeriodo => switch (_filtroRapido) {
+    1 => 30,
+    2 => 90,
+    _ => null,
+  };
+
   /// La vista de tarjetas usa el mismo periodo que la tabla.
   void _aplicarFiltroAlProveedor() {
     if (!mounted) return;
     final provider = context.read<HistorialProvider>();
-    final hoy = TelemetriaPlanta.inicioDia(DateTime.now());
-    final dias = switch (_filtroRapido) {
-      0 => 1,
-      1 => 7,
-      _ => 30,
-    };
-    provider.setRangoFechas(hoy.subtract(Duration(days: dias - 1)), hoy);
+    final hoy = DatosPlanta.inicioDia(DateTime.now());
+    final dias = _diasPeriodo;
+    if (dias == null) {
+      provider.setRangoFechas(null, null);
+    } else {
+      provider.setRangoFechas(hoy.subtract(Duration(days: dias - 1)), hoy);
+    }
     provider.setSoloAlertas(_filtroRapido == 3);
   }
 
-  String get _textoPeriodo {
-    final hoy = DateTime.now();
-    switch (_filtroRapido) {
-      case 0:
-        final dia = DateFormat("EEE d 'de' MMM", 'es_ES').format(hoy);
-        final extra = _bloques > 1
-            ? ' y ${_bloques - 1} día(s) anteriores'
-            : '';
-        return 'Hoy, $dia$extra · Intervalo 1 h';
-      case 1:
-        return 'Últimos ${7 * _bloques} días · Promedio diario';
-      case 2:
-        return 'Últimos ${30 * _bloques} días · Promedio diario';
-      default:
-        return 'Horas fuera de rango · Últimos ${30 * _bloques} días';
-    }
+  String get _textoPeriodo => switch (_filtroRapido) {
+    0 => 'Todos los registros · Un día por fila',
+    1 => 'Últimos 30 días · Un día por fila',
+    2 => 'Últimos 90 días · Un día por fila',
+    _ => 'Días con parámetros fuera de rango',
+  };
+
+  /// Días con registros reales (DO-F-070 y medidores) según el filtro, del más reciente al más antiguo.
+  List<DiaPlanta> _diasFiltrados() {
+    final dias = DatosPlanta.porDia(
+      context.watch<FisicoquimicoProvider>().registros,
+      context.watch<MedidoresProvider>().jornadas,
+    ).reversed;
+    final hoy = DatosPlanta.inicioDia(DateTime.now());
+    final periodo = _diasPeriodo;
+    final desde = periodo == null ? null : hoy.subtract(Duration(days: periodo - 1));
+    final busq = _busquedaController.text.trim().toLowerCase();
+    return dias
+        .where((d) => desde == null || !d.dia.isBefore(desde))
+        .where((d) => _filtroRapido != 3 || d.fueraDeRango)
+        .where((d) => busq.isEmpty || _fecha.format(d.dia).contains(busq) || d.horas.contains(busq))
+        .toList();
   }
 
-  _FilaCaudal _filaHora(MuestraTelemetria m) {
-    final evaluacion = ValidadorRangos.validarCaudalEntrada(m.caudalEntrada);
+  _FilaCaudal _fila(DiaPlanta d) {
+    final caudal = d.caudalEntrada;
+    final consumo = d.consumoMacromedidor;
     return _FilaCaudal(
-      fecha: _fecha.format(m.hora),
-      hora: DateFormat('HH:00').format(m.hora),
-      entrada: m.caudalEntrada,
-      volumen: m.volumenM3,
-      fueraDeRango: !evaluacion.cumple,
-      motivo: evaluacion.cumple ? null : evaluacion.mensajeCompleto,
+      fecha: _fecha.format(d.dia),
+      hora: d.horas.isEmpty ? '—' : d.horas,
+      entrada: caudal == null ? '—' : _f2.format(caudal),
+      volumen: consumo == null ? '—' : _f2.format(consumo),
+      consumo: consumo ?? 0,
+      fueraDeRango: d.fueraDeRango,
+      motivo: d.motivo,
     );
-  }
-
-  _FilaCaudal _filaDia(ResumenPeriodo dia, DateTime ahora) {
-    final fuera = dia.horasFueraDeRango;
-    String? motivo;
-    if (fuera.isNotEmpty) {
-      final peor = fuera.reduce(
-        (a, b) => _desvio(a.caudalEntrada) >= _desvio(b.caudalEntrada) ? a : b,
-      );
-      final evaluacion = ValidadorRangos.validarCaudalEntrada(
-        peor.caudalEntrada,
-      );
-      motivo =
-          '${fuera.length} ${fuera.length == 1 ? 'hora' : 'horas'} con caudal de entrada fuera del rango '
-          '${_f1.format(ValidadorRangos.caudalEntradaMin)}–${_f1.format(ValidadorRangos.caudalEntradaMax)} L/s. '
-          'La mayor desviación fue a las ${DateFormat('HH:00').format(peor.hora)}: ${evaluacion.mensajeCompleto}';
-    }
-    final esHoy = TelemetriaPlanta.inicioDia(ahora) == dia.inicio;
-    return _FilaCaudal(
-      fecha: _fecha.format(dia.inicio),
-      hora: esHoy ? 'Hasta ${DateFormat('HH:00').format(ahora)}' : 'Prom. día',
-      entrada: dia.entradaPromedio,
-      volumen: dia.volumenM3,
-      fueraDeRango: fuera.isNotEmpty,
-      motivo: motivo,
-    );
-  }
-
-  static double _desvio(double v) {
-    if (v > ValidadorRangos.caudalEntradaMax) {
-      return v - ValidadorRangos.caudalEntradaMax;
-    }
-    if (v < ValidadorRangos.caudalEntradaMin) {
-      return ValidadorRangos.caudalEntradaMin - v;
-    }
-    return 0;
-  }
-
-  /// Filas de la tabla según el filtro: horas de hoy, días (7 o 30) u horas fuera de rango.
-  List<_FilaCaudal> _filasCaudal() {
-    final ahora = DateTime.now();
-    final hoy = TelemetriaPlanta.inicioDia(ahora);
-    final manana = hoy.add(const Duration(days: 1));
-    switch (_filtroRapido) {
-      case 0:
-        final desde = hoy.subtract(Duration(days: _bloques - 1));
-        return TelemetriaPlanta.rango(
-          desde,
-          manana,
-          ahora: ahora,
-        ).reversed.map(_filaHora).toList();
-      case 1:
-      case 2:
-        final dias = (_filtroRapido == 1 ? 7 : 30) * _bloques;
-        return TelemetriaPlanta.resumenDiario(
-          hoy.subtract(Duration(days: dias - 1)),
-          hoy,
-          ahora: ahora,
-        ).reversed.map((d) => _filaDia(d, ahora)).toList();
-      default:
-        final desde = hoy.subtract(Duration(days: 30 * _bloques - 1));
-        return TelemetriaPlanta.rango(desde, manana, ahora: ahora)
-            .where((m) => m.caudalFueraDeRango)
-            .toList()
-            .reversed
-            .map(_filaHora)
-            .toList();
-    }
   }
 
   @override
@@ -171,6 +117,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
     final provider = context.watch<HistorialProvider>();
     final sesion = context.watch<SesionUsuarioProvider>();
     final puedeEditar = sesion.perfil?.puedeEditar ?? false;
+    final dias = _diasFiltrados();
 
     return Scaffold(
       backgroundColor: AppColors.fondoGeneral,
@@ -191,12 +138,8 @@ class _HistorialScreenState extends State<HistorialScreen> {
               ),
             ),
             Text(
-              'Histórico de mediciones de caudal',
-              style: TextStyle(
-                fontSize: 11,
-                color: AppColors.textoSecundario,
-                fontWeight: FontWeight.w400,
-              ),
+              'Caudal de entrada y consumo · datos reales',
+              style: TextStyle(fontSize: 11, color: AppColors.textoSecundario, fontWeight: FontWeight.w400),
             ),
           ],
         ),
@@ -204,26 +147,16 @@ class _HistorialScreenState extends State<HistorialScreen> {
           IconButton(
             tooltip: 'Cambiar modo de visualización',
             icon: Icon(
-              _vistaTablaCaudal
-                  ? Icons.view_agenda_outlined
-                  : Icons.table_chart_outlined,
+              _vistaTablaCaudal ? Icons.view_agenda_outlined : Icons.table_chart_outlined,
               color: AppColors.azulMarino,
               size: 22,
             ),
-            onPressed: () =>
-                setState(() => _vistaTablaCaudal = !_vistaTablaCaudal),
+            onPressed: () => setState(() => _vistaTablaCaudal = !_vistaTablaCaudal),
           ),
           IconButton(
             tooltip: 'Descargar / Exportar',
-            icon: Icon(
-              Icons.file_download_outlined,
-              color: AppColors.azulMarino,
-              size: 22,
-            ),
-            onPressed: () => context.push(
-              AppRoutes.exportar,
-              extra: TipoFormatoExportar.historial,
-            ),
+            icon: Icon(Icons.file_download_outlined, color: AppColors.azulMarino, size: 22),
+            onPressed: () => context.push(AppRoutes.exportar, extra: TipoFormatoExportar.historial),
           ),
         ],
       ),
@@ -247,15 +180,8 @@ class _HistorialScreenState extends State<HistorialScreen> {
                         controller: _busquedaController,
                         decoration: InputDecoration(
                           hintText: 'Buscar por fecha u hora...',
-                          hintStyle: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textoSecundario,
-                          ),
-                          prefixIcon: Icon(
-                            Icons.search_rounded,
-                            size: 20,
-                            color: AppColors.textoSecundario,
-                          ),
+                          hintStyle: TextStyle(fontSize: 13, color: AppColors.textoSecundario),
+                          prefixIcon: Icon(Icons.search_rounded, size: 20, color: AppColors.textoSecundario),
                           suffixIcon: _busquedaController.text.isNotEmpty
                               ? IconButton(
                                   icon: const Icon(Icons.clear, size: 16),
@@ -266,9 +192,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
                                   },
                                 )
                               : null,
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: 10,
-                          ),
+                          contentPadding: const EdgeInsets.symmetric(vertical: 10),
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,
                           focusedBorder: InputBorder.none,
@@ -285,16 +209,9 @@ class _HistorialScreenState extends State<HistorialScreen> {
                   Container(
                     height: 44,
                     width: 44,
-                    decoration: BoxDecoration(
-                      color: AppColors.azulMarino,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                    decoration: BoxDecoration(color: AppColors.azulMarino, borderRadius: BorderRadius.circular(12)),
                     child: IconButton(
-                      icon: Icon(
-                        Icons.tune_rounded,
-                        size: 20,
-                        color: AppColors.blanco,
-                      ),
+                      icon: Icon(Icons.tune_rounded, size: 20, color: AppColors.blanco),
                       onPressed: () => FiltroHistorialSheet.mostrar(context),
                       tooltip: 'Filtros avanzados',
                     ),
@@ -312,19 +229,19 @@ class _HistorialScreenState extends State<HistorialScreen> {
                 child: Row(
                   children: [
                     _ChipFiltroFigma(
-                      etiqueta: 'Hoy',
+                      etiqueta: 'Todo',
                       seleccionado: _filtroRapido == 0,
                       alPulsar: () => _cambiarFiltro(0),
                     ),
                     const SizedBox(width: 8),
                     _ChipFiltroFigma(
-                      etiqueta: '7 días',
+                      etiqueta: '30 días',
                       seleccionado: _filtroRapido == 1,
                       alPulsar: () => _cambiarFiltro(1),
                     ),
                     const SizedBox(width: 8),
                     _ChipFiltroFigma(
-                      etiqueta: '30 días',
+                      etiqueta: '90 días',
                       seleccionado: _filtroRapido == 2,
                       alPulsar: () => _cambiarFiltro(2),
                     ),
@@ -387,22 +304,14 @@ class _HistorialScreenState extends State<HistorialScreen> {
                           : 'Registros de la planta · ${_textoPeriodo.split(' · ').first}',
                       key: const Key('texto_periodo'),
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textoSecundario,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: TextStyle(fontSize: 11, color: AppColors.textoSecundario, fontWeight: FontWeight.w500),
                     ),
                   ),
                   Text(
                     _vistaTablaCaudal
-                        ? '${_registrosFiltrados.length} registros'
+                        ? '${dias.length} ${dias.length == 1 ? 'día' : 'días'}'
                         : '${provider.itemsFiltrados.length} registros',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textoSecundario,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 11, color: AppColors.textoSecundario, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -411,11 +320,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
             const SizedBox(height: 4),
 
             // 5. Contenido principal (Tabla o Tarjetas)
-            Expanded(
-              child: _vistaTablaCaudal
-                  ? _construirTablaCaudalFigma()
-                  : _construirListaHistorial(provider),
-            ),
+            Expanded(child: _vistaTablaCaudal ? _construirTablaCaudalFigma(dias) : _construirListaHistorial(provider)),
 
             // 6. Botón flotante opcional si puede crear
             if (puedeEditar)
@@ -438,21 +343,11 @@ class _HistorialScreenState extends State<HistorialScreen> {
     );
   }
 
-  List<_FilaCaudal> get _registrosFiltrados {
-    final busq = _busquedaController.text.trim().toLowerCase();
-    final filas = _filasCaudal();
-    if (busq.isEmpty) return filas;
-    return filas
-        .where(
-          (f) =>
-              f.fecha.toLowerCase().contains(busq) ||
-              f.hora.toLowerCase().contains(busq),
-        )
-        .toList();
-  }
-
-  Widget _construirTablaCaudalFigma() {
-    final registros = _registrosFiltrados;
+  Widget _construirTablaCaudalFigma(List<DiaPlanta> dias) {
+    final todas = dias.map(_fila).toList();
+    final registros = todas.take(_filasPorBloque * _bloques).toList();
+    final hayMas = todas.length > registros.length;
+    final cargando = context.watch<FisicoquimicoProvider>().cargando || context.watch<MedidoresProvider>().cargando;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -476,35 +371,23 @@ class _HistorialScreenState extends State<HistorialScreen> {
                     flex: 3,
                     child: Text(
                       'Fecha',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textoSecundario,
-                      ),
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textoSecundario),
                     ),
                   ),
                   Expanded(
                     flex: 2,
                     child: Text(
-                      'Entrada\n(L/s)',
+                      'Caudal entrada\n(L/s)',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textoSecundario,
-                      ),
+                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.textoSecundario),
                     ),
                   ),
                   Expanded(
                     flex: 2,
                     child: Text(
-                      'Vol. captado\n(m³)',
+                      'Consumo red\n(m³)',
                       textAlign: TextAlign.right,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textoSecundario,
-                      ),
+                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.textoSecundario),
                     ),
                   ),
                 ],
@@ -518,14 +401,15 @@ class _HistorialScreenState extends State<HistorialScreen> {
                       child: Padding(
                         padding: const EdgeInsets.all(24),
                         child: Text(
-                          _filtroRapido == 3
-                              ? 'No hubo horas con caudal fuera de rango en este periodo.'
-                              : 'No hay registros que coincidan con la búsqueda.',
+                          cargando
+                              ? 'Cargando registros...'
+                              : _filtroRapido == 3
+                              ? 'No hay días con parámetros fuera de rango.'
+                              : _busquedaController.text.trim().isNotEmpty
+                              ? 'No hay registros que coincidan con la búsqueda.'
+                              : 'No hay registros en este periodo. Pruebe con "Todo".',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textoSecundario,
-                          ),
+                          style: TextStyle(fontSize: 13, color: AppColors.textoSecundario),
                         ),
                       ),
                     )
@@ -536,8 +420,8 @@ class _HistorialScreenState extends State<HistorialScreen> {
                         return FilaRegistro(
                           fecha: reg.fecha,
                           hora: reg.hora,
-                          entrada: _f1.format(reg.entrada),
-                          volumen: _f1.format(reg.volumen),
+                          entrada: reg.entrada,
+                          volumen: reg.volumen,
                           fueraDeRango: reg.fueraDeRango,
                           mensajeExplicativo: reg.motivo,
                         );
@@ -550,9 +434,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: AppColors.blanco,
-                border: Border(
-                  top: BorderSide(color: AppColors.bordes, width: 0.8),
-                ),
+                border: Border(top: BorderSide(color: AppColors.bordes, width: 0.8)),
               ),
               child: Column(
                 children: [
@@ -565,47 +447,36 @@ class _HistorialScreenState extends State<HistorialScreen> {
                             Container(
                               width: 8,
                               height: 8,
-                              decoration: BoxDecoration(
-                                color: AppColors.critico,
-                                shape: BoxShape.circle,
-                              ),
+                              decoration: BoxDecoration(color: AppColors.critico, shape: BoxShape.circle),
                             ),
                             const SizedBox(width: 6),
                             Flexible(
                               child: Text(
-                                'Registro fuera de rango',
+                                'Día fuera de rango',
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: AppColors.textoSecundario,
-                                ),
+                                style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
                               ),
                             ),
                           ],
                         ),
                       ),
                       Text(
-                        'Total: ${NumberFormat('#,##0', 'es_CO').format(registros.fold(0.0, (t, r) => t + r.volumen))} m³',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textoPrincipal,
-                        ),
+                        'Consumo: ${NumberFormat('#,##0', 'es_CO').format(todas.fold(0.0, (t, r) => t + r.consumo))} m³',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 36,
-                    child: OutlinedButton(
-                      onPressed: () => setState(() => _bloques++),
-                      child: const Text(
-                        'Cargar registros anteriores',
-                        style: TextStyle(fontSize: 12),
+                  if (hayMas) ...[
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 36,
+                      child: OutlinedButton(
+                        onPressed: () => setState(() => _bloques++),
+                        child: const Text('Cargar registros anteriores', style: TextStyle(fontSize: 12)),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -641,9 +512,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
   void _mostrarMenuNuevoRegistro(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       backgroundColor: AppColors.blanco,
       builder: (ctx) => Padding(
         padding: const EdgeInsets.all(20),
@@ -653,18 +522,11 @@ class _HistorialScreenState extends State<HistorialScreen> {
           children: [
             Text(
               'Seleccionar Tipo de Registro',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textoPrincipal,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
             ),
             const SizedBox(height: 16),
             ListTile(
-              leading: Icon(
-                Icons.science_outlined,
-                color: AppColors.azulPrimario,
-              ),
+              leading: Icon(Icons.science_outlined, color: AppColors.azulPrimario),
               title: const Text('Análisis Fisicoquímico (DO-F-070)'),
               subtitle: const Text('pH, cloro, turbidez, color en red'),
               onTap: () {
@@ -673,10 +535,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
               },
             ),
             ListTile(
-              leading: Icon(
-                Icons.speed_outlined,
-                color: AppColors.turquesa,
-              ),
+              leading: Icon(Icons.speed_outlined, color: AppColors.turquesa),
               title: const Text('Lectura de Medidores'),
               subtitle: const Text('Balance hídrico y cálculo de pérdidas'),
               onTap: () {
@@ -685,10 +544,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
               },
             ),
             ListTile(
-              leading: Icon(
-                Icons.water_outlined,
-                color: AppColors.azulMarino,
-              ),
+              leading: Icon(Icons.water_outlined, color: AppColors.azulMarino),
               title: const Text('Aforo Caudal Quebrada La Seca'),
               subtitle: const Text('Método flotador y sección transversal'),
               onTap: () {
@@ -725,9 +581,7 @@ class _ChipFiltroFigma extends StatelessWidget {
         decoration: BoxDecoration(
           color: seleccionado ? AppColors.azulMarino : AppColors.blanco,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: seleccionado ? AppColors.azulMarino : AppColors.bordes,
-          ),
+          border: Border.all(color: seleccionado ? AppColors.azulMarino : AppColors.bordes),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -736,10 +590,7 @@ class _ChipFiltroFigma extends StatelessWidget {
               Container(
                 width: 6,
                 height: 6,
-                decoration: BoxDecoration(
-                  color: AppColors.critico,
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: AppColors.critico, shape: BoxShape.circle),
               ),
               const SizedBox(width: 5),
             ],
@@ -748,9 +599,7 @@ class _ChipFiltroFigma extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: seleccionado ? FontWeight.w700 : FontWeight.w500,
-                color: seleccionado
-                    ? AppColors.blanco
-                    : AppColors.textoPrincipal,
+                color: seleccionado ? AppColors.blanco : AppColors.textoPrincipal,
               ),
             ),
           ],
@@ -765,11 +614,7 @@ class _BotonAccesoModulo extends StatelessWidget {
   final IconData icono;
   final VoidCallback alPulsar;
 
-  const _BotonAccesoModulo({
-    required this.titulo,
-    required this.icono,
-    required this.alPulsar,
-  });
+  const _BotonAccesoModulo({required this.titulo, required this.icono, required this.alPulsar});
 
   @override
   Widget build(BuildContext context) {
@@ -778,10 +623,7 @@ class _BotonAccesoModulo extends StatelessWidget {
       borderRadius: BorderRadius.circular(10),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-        decoration: BoxDecoration(
-          color: AppColors.azulClaro.withAlpha(120),
-          borderRadius: BorderRadius.circular(10),
-        ),
+        decoration: BoxDecoration(color: AppColors.azulClaro.withAlpha(120), borderRadius: BorderRadius.circular(10)),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -790,11 +632,7 @@ class _BotonAccesoModulo extends StatelessWidget {
             Flexible(
               child: Text(
                 titulo,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.azulMarino,
-                ),
+                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.azulMarino),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -806,12 +644,13 @@ class _BotonAccesoModulo extends StatelessWidget {
   }
 }
 
-/// Fila de la tabla de caudal (una hora o el promedio de un día).
+/// Fila de la tabla: un día con su caudal de entrada (DO-F-070) y el consumo del macromedidor.
 class _FilaCaudal {
   final String fecha;
   final String hora;
-  final double entrada;
-  final double volumen;
+  final String entrada;
+  final String volumen;
+  final double consumo;
   final bool fueraDeRango;
   final String? motivo;
 
@@ -820,6 +659,7 @@ class _FilaCaudal {
     required this.hora,
     required this.entrada,
     required this.volumen,
+    required this.consumo,
     required this.fueraDeRango,
     required this.motivo,
   });
