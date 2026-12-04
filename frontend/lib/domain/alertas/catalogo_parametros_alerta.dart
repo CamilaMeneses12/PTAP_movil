@@ -318,6 +318,33 @@ class CatalogoParametrosAlerta {
         accionesAlto: const ['Verificar la lectura y la foto del medidor.'],
         referencia: _limiteOperativo,
       ),
+      ParametroAlerta(
+        clave: 'consumo_medidor',
+        nombre: 'Consumo del área',
+        unidad: 'm³/día',
+        formato: TipoFormatoAlerta.medidores,
+        // [referencia] es el consumo promedio por día del área (de las jornadas registradas).
+        evaluar: (v, {referencia}) => (referencia != null && referencia > 0 && v > referencia)
+            ? EvaluacionRango.fueraDeRango(
+                parametro: 'Consumo del área',
+                valor: v,
+                minimo: null,
+                maximo: referencia,
+                unidad: 'm³/día',
+                explicacion: 'El consumo por día supera el promedio del área: posiblemente se está '
+                    'desperdiciando agua (fugas, llaves abiertas o un uso fuera de lo normal).',
+                severidad: 'advertencia',
+              )
+            : EvaluacionRango.correcto('m³/día', valor: v, max: referencia),
+        deJornada: (j, medidor) => _lectura(j, medidor)?.consumo,
+        accionesBajo: const [_repetir],
+        accionesAlto: const [
+          'Revisar fugas, llaves abiertas o tanques rebosando en el área.',
+          'Verificar la lectura y la foto del medidor.',
+          'Preguntar en el área si hubo un uso extraordinario (lavado, riego, eventos).',
+        ],
+        referencia: _limiteOperativo,
+      ),
       // --- Aforo ---
       ParametroAlerta(
         clave: 'caudal_fuente',
@@ -361,7 +388,9 @@ class CatalogoParametrosAlerta {
     final p = buscar(alerta.parametroClave);
     final v = alerta.valorRegistrado;
     if (p == null || v == null) return null;
-    return p.evaluar(v, referencia: alerta.minimo);
+    // El consumo del área se compara con su promedio (guardado como máximo de la alerta);
+    // la lectura del medidor, con la lectura anterior (guardada como mínimo).
+    return p.evaluar(v, referencia: p.clave == 'consumo_medidor' ? alerta.maximo : alerta.minimo);
   }
 
   /// Últimos [cantidad] valores registrados del parámetro de la alerta, en orden cronológico.

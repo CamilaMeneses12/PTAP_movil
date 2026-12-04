@@ -129,6 +129,17 @@ class _FormularioJornadaMedidoresScreenState
     );
   }
 
+  static final _num3 = NumberFormat('#,##0.000', 'es_CO');
+
+  /// Consumo por día de la lectura que se está registrando y cuántos días cubre (desde la última
+  /// lectura del medidor hasta la fecha de esta jornada). null si aún no tiene lectura actual.
+  ({double consumo, double porDia, int dias})? _consumoDiario(int medidorId, ConsumoHistoricoMedidor? historico) {
+    final consumo = _consumoParcial(medidorId);
+    if (consumo == null) return null;
+    final dias = historico == null ? 1 : CalculosMedidores.diasEntre(historico.ultimaFecha, _fecha);
+    return (consumo: consumo, porDia: consumo / dias, dias: dias);
+  }
+
   // Realiza el balance hídrico automático en tiempo real (solo con los medidores ya leídos)
   BalanceMedidores _calcularBalanceVivo() {
     final medidores = context.read<MedidoresProvider>().catalogoMedidores;
@@ -194,6 +205,35 @@ class _FormularioJornadaMedidoresScreenState
           rangoEsperado: 'Igual o mayor que la lectura anterior',
         );
       }
+    }
+
+    // Consumo por encima del promedio del área (calculado con las jornadas ya registradas,
+    // antes de guardar esta): posible desperdicio de agua → alerta en Notificaciones.
+    final historico = CalculosMedidores.consumoHistorico(context.read<MedidoresProvider>().jornadas);
+    final areasConDesperdicio = <String>[];
+    for (final m in medidores) {
+      final h = historico[m.id];
+      final d = _consumoDiario(m.id, h);
+      if (d == null || !CalculosMedidores.superaPromedio(d.porDia, h)) continue;
+      fueraDeRango = true;
+      areasConDesperdicio.add(m.nombre);
+      alertasProv.agregarAlerta(
+        titulo: 'Posible desperdicio de agua · ${m.nombre}',
+        descripcion: 'El consumo de ${m.nombre} fue de ${_num3.format(d.porDia)} m³/día '
+            '(${_num3.format(d.consumo)} m³ en ${d.dias} ${d.dias == 1 ? 'día' : 'días'}), por encima del '
+            'promedio del área de ${_num3.format(h!.promedioDiario)} m³/día. '
+            'Posiblemente se está desperdiciando agua.',
+        severidad: SeveridadAlerta.advertencia,
+        parametro: 'Consumo del área',
+        valorRegistrado: d.porDia,
+        tipoFormato: TipoFormatoAlerta.medidores,
+        registroId: jornadaId,
+        responsable: responsable,
+        puntoControl: m.nombre,
+        parametroClave: 'consumo_medidor',
+        maximo: h.promedioDiario,
+        unidad: 'm³/día',
+      );
     }
 
     final perdidaAlta = balance.aguaNoRegistrada.abs() > 5.0;
@@ -282,9 +322,11 @@ class _FormularioJornadaMedidoresScreenState
           SnackBar(
             content: Text(
               'Jornada de medidores guardada exitosamente.'
+              '${areasConDesperdicio.isEmpty ? '' : ' Posible desperdicio de agua en ${areasConDesperdicio.join(', ')}: se envió una alerta a Notificaciones.'}'
               '${provider.ultimoGuardadoPendiente ? ' Sin conexión: quedó en el celular y se subirá cuando vuelva la señal.' : ''}',
             ),
-            backgroundColor: AppColors.exito,
+            backgroundColor: areasConDesperdicio.isEmpty ? AppColors.exito : AppColors.advertencia,
+            duration: Duration(seconds: areasConDesperdicio.isEmpty ? 4 : 7),
           ),
         );
         context.pop();
@@ -303,6 +345,8 @@ class _FormularioJornadaMedidoresScreenState
   Widget build(BuildContext context) {
     final formatoFecha = DateFormat('dd/MM/yyyy');
     final medidores = context.watch<MedidoresProvider>().catalogoMedidores;
+    // Promedio de consumo de cada área con las jornadas registradas (Excel + app).
+    final historico = CalculosMedidores.consumoHistorico(context.watch<MedidoresProvider>().jornadas);
     final balance = _calcularBalanceVivo();
 
     return Scaffold(
@@ -596,6 +640,12 @@ class _FormularioJornadaMedidoresScreenState
                             ),
                           ],
                         ),
+                        _PromedioArea(
+                          key: Key('promedio_${m.id}'),
+                          medidorId: m.id,
+                          historico: historico[m.id],
+                          actual: _consumoDiario(m.id, historico[m.id]),
+                        ),
                         if (_fotos[m.id] != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 10),
@@ -716,6 +766,97 @@ class _ColumnaBalance extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Promedio de consumo del área y, si ya se escribió la lectura, cómo va esta frente al promedio.
+/// Si el consumo por día lo supera, avisa de un posible desperdicio de agua.
+class _PromedioArea extends StatelessWidget {
+  final int medidorId;
+  final ConsumoHistoricoMedidor? historico;
+  final ({double consumo, double porDia, int dias})? actual;
+
+  const _PromedioArea({super.key, required this.medidorId, required this.historico, required this.actual});
+
+  static final _num = NumberFormat('#,##0.000', 'es_CO');
+
+  @override
+  Widget build(BuildContext context) {
+    final h = historico;
+    final a = actual;
+    if (h == null || h.lecturas == 0) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Text(
+          'Aún no hay lecturas anteriores para calcular el promedio de esta área.',
+          style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+        ),
+      );
+    }
+    final supera = a != null && CalculosMedidores.superaPromedio(a.porDia, h);
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.insights_outlined, size: 16, color: AppColors.azulPrimario),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    text: 'Promedio del área: ',
+                    style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
+                    children: [
+                      TextSpan(
+                        text: '${_num.format(h.promedioDiario)} m³/día',
+                        style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
+                      ),
+                      TextSpan(text: ' · ${h.lecturas} lecturas'),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (a != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Esta lectura: ${_num.format(a.porDia)} m³/día '
+              '(${_num.format(a.consumo)} m³ en ${a.dias} ${a.dias == 1 ? 'día' : 'días'} desde la última lectura)',
+              style: TextStyle(fontSize: 12, color: supera ? AppColors.advertencia : AppColors.textoSecundario),
+            ),
+          ],
+          if (supera) ...[
+            const SizedBox(height: 8),
+            Container(
+              key: Key('alerta_desperdicio_$medidorId'),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.advertenciaFondo,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.advertenciaBorde),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.warning_amber_rounded, size: 18, color: AppColors.advertencia),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Consumo por encima del promedio: posiblemente se está desperdiciando agua. '
+                      'Al guardar se enviará una alerta a Notificaciones.',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.advertencia),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
