@@ -48,7 +48,7 @@ class BannerEstadoPlanta extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.azulMarino,
+        gradient: AppColors.gradienteBanner,
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppColors.sombraElevada,
       ),

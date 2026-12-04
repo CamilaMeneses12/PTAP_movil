@@ -39,6 +39,10 @@ void main() {
         for (final rol in ['Operario', 'Admin', 'SIGA']) {
           expect(find.text(rol), findsOneWidget);
         }
+        // Las píldoras de demostración miden lo que su texto: no ocupan todo el ancho.
+        final anchoPantalla = tester.view.physicalSize.width / tester.view.devicePixelRatio;
+        final pildora = tester.getSize(find.ancestor(of: find.text('Operario'), matching: find.byType(InkWell)).first);
+        expect(pildora.width, lessThan(anchoPantalla / 2));
         expect(tester.takeException(), isNull);
       });
     }

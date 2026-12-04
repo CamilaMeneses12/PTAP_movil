@@ -31,7 +31,11 @@ class CalidadAguaTratada {
     required this.turbidez,
   });
 
-  bool get conforme => cloro.cumple && ph.cumple && turbidez.cumple;
+  /// Hay al menos un valor medido del agua tratada.
+  bool get tieneValores => cloro.valor != null || ph.valor != null || turbidez.valor != null;
+
+  /// Conforme solo si hay algo medido y todo lo medido está en rango (sin datos no es "conforme").
+  bool get conforme => tieneValores && cloro.cumple && ph.cumple && turbidez.cumple;
 }
 
 /// Último aforo de la Quebrada La Seca y su diferencia frente al anterior.
@@ -87,8 +91,11 @@ class ResumenInicio {
       [...registros]..sort((a, b) => momentoRegistro(a.fecha, a.hora).compareTo(momentoRegistro(b.fecha, b.hora)));
 
   static CalidadAguaTratada? calidadAguaTratada(List<RegistroFisicoquimico> registros) {
-    if (registros.isEmpty) return null;
-    final ultimo = _fisicoOrdenados(registros).last;
+    // El último DO-F-070 que trae algún valor del agua tratada (uno guardado vacío no sirve).
+    final conValores = _fisicoOrdenados(registros)
+        .where((r) => r.cloradaCloroResidual != null || r.cloradaPh != null || r.cloradaTurbidez != null);
+    if (conValores.isEmpty) return null;
+    final ultimo = conValores.last;
     return CalidadAguaTratada(
       registro: ultimo,
       cloro: ValidadorRangos.validarCloroResidual(ultimo.cloradaCloroResidual),

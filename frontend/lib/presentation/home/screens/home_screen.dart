@@ -72,7 +72,7 @@ class HomeScreen extends StatelessWidget {
                           Icon(Icons.water_drop_outlined, size: 12, color: AppColors.turquesa),
                           const SizedBox(width: 4),
                           Text(
-                            perfil?.plantaNombre ?? 'PTAP Villa Clara',
+                            perfil?.plantaNombre ?? 'PTAP La Salada',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w500,

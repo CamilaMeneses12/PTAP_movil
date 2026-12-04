@@ -292,6 +292,7 @@ class _SeccionDetalle extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 3.0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         it.titulo,
@@ -300,12 +301,18 @@ class _SeccionDetalle extends StatelessWidget {
                           color: AppColors.textoSecundario,
                         ),
                       ),
-                      Text(
+                      const SizedBox(width: 12),
+                      // Valores largos (por ejemplo el nombre del centro) pasan a otra línea
+                      // en vez de salirse de la tarjeta.
+                      Flexible(
+                        child: Text(
                         it.valor,
+                        textAlign: TextAlign.end,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textoPrincipal,
+                        ),
                         ),
                       ),
                     ],

@@ -5,7 +5,7 @@ const String datosPruebaExcel = '''
   "fisicoquimicos": [
     {
       "id": "semilla-01", "fecha": "2025-02-21", "hora": "01:20",
-      "regional": "Distrito Capital", "centro_formacion": "Centro de Tecnologías Agroindustriales", "sede": "Sede Principal",
+      "regional": "Antioquia", "centro_formacion": "Centro de los Recursos Naturales Renovables La Salada", "sede": "Sede Principal",
       "cruda_caudal_entrada": 0.7, "cruda_ph": 8.0, "cruda_turbidez": 4.68, "cruda_color": 15.0,
       "cruda_dosis_coagulante": "0.2", "filtrada_turbidez": 0.92, "filtrada_ph": 7.6,
       "clorada_turbidez": 1.61, "clorada_ph": 7.9, "clorada_color_aparente": 15.0, "clorada_cloro_residual": 2.5,

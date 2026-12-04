@@ -451,14 +451,17 @@ class _BotonRolDemo extends StatelessWidget {
         child: Container(
           height: 36,
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: radio,
             border: Border.all(color: _bordeCampo),
           ),
-          child: Text(
-            titulo,
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color),
+          // widthFactor 1: la píldora mide lo que su texto (sin esto ocupa todo el ancho).
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              titulo,
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color),
+            ),
           ),
         ),
       ),

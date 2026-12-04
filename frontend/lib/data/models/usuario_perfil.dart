@@ -21,7 +21,7 @@ class UsuarioPerfil {
   bool get esConsultorSiga => rol == 'consultor_siga';
 
   /// Nombre oficial de la planta
-  String get plantaNombre => 'PTAP Villa Clara';
+  String get plantaNombre => 'PTAP La Salada';
 
   /// Permite crear o editar registros operativos
   bool get puedeEditar => esOperario || esAdministrador;
