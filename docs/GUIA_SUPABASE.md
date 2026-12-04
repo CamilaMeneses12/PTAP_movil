@@ -19,6 +19,8 @@ En **SQL Editor → New query**, pegue y ejecute (**Run**) cada archivo de `data
 3. `migracion_2026_11_sin_salida_ni_presion.sql`
 4. `migracion_2026_11_puntos_red_completos.sql`
 5. `migracion_2026_11_registro_solo_operario.sql`
+6. `migracion_2026_12_seguridad_rls.sql` (solo el administrador cambia roles y cada registro
+   queda a nombre de quien lo guarda)
 
 Cada uno debe terminar en **Success**.
 
