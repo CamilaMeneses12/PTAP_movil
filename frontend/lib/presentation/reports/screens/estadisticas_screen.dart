@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../domain/calculations/datos_planta.dart';
+import '../../../domain/validators/validador_rangos.dart';
 import '../../meters/providers/medidores_provider.dart';
 import '../../physicochemical/providers/fisicoquimico_provider.dart';
 
@@ -498,6 +499,10 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
     final subtitulo = _filtroTemporal == 2 ? 'Promedio por mes · L/s' : 'Cada análisis del periodo · L/s';
     const unidad = 'L/s';
     String fmt(double v) => _f2.format(v);
+    String fmtRef(double v) => NumberFormat('0.###', 'es_CO').format(v);
+    final referencia = 'Rango de entrada ${fmtRef(ValidadorRangos.caudalEntradaMin)}–'
+        '${fmtRef(ValidadorRangos.caudalEntradaMax)} L/s · promedio tratado '
+        '${fmtRef(ValidadorRangos.caudalTratadoPromedio)} L/s';
 
     if (puntos.isEmpty) {
       return Container(
@@ -537,6 +542,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
           ),
           const SizedBox(height: 2),
           Text(subtitulo, style: TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
+          Text(referencia, style: TextStyle(fontSize: 11, color: AppColors.textoSecundario)),
           const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

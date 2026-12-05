@@ -16,7 +16,7 @@ const PARAMETROS: Omit<Parametro, 'activo'>[] = [
   { id: 'turbidez_tratada', nombre: 'Turbidez agua tratada', unidad: 'NTU', tipo: 'fisicoquimico', minimo: 0, maximo: 2 },
   { id: 'color_aparente', nombre: 'Color aparente', unidad: 'UPC', tipo: 'fisicoquimico', minimo: 0, maximo: 15 },
   { id: 'cloro_residual', nombre: 'Cloro residual libre', unidad: 'mg/L', tipo: 'fisicoquimico', minimo: 0.3, maximo: 2 },
-  { id: 'caudal_entrada', nombre: 'Caudal de entrada', unidad: 'L/s', tipo: 'caudal', minimo: 110, maximo: 140 },
+  { id: 'caudal_entrada', nombre: 'Caudal de entrada', unidad: 'L/s', tipo: 'caudal', minimo: 0.015, maximo: 1.4 },
   { id: 'caudal_salida', nombre: 'Caudal de salida', unidad: 'L/s', tipo: 'caudal', minimo: 105, maximo: 135 },
   { id: 'caudal_quebrada', nombre: 'Caudal quebrada La Seca', unidad: 'L/s', tipo: 'caudal', minimo: 10, maximo: null },
   { id: 'consumo_micromedidores', nombre: 'Consumo micromedidores', unidad: 'm³', tipo: 'medidores', minimo: 0, maximo: null },

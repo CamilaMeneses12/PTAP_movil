@@ -16,7 +16,7 @@ class UmbralesRepository {
 
   /// Valores por defecto, en el orden en que se muestran en el Perfil.
   static List<UmbralAlerta> predeterminados() => const [
-        UmbralAlerta(seccion: 'operacion', parametro: 'caudal_entrada', nombre: 'Caudal de entrada', unidad: 'L/s', minimo: 110, maximo: 140),
+        UmbralAlerta(seccion: 'operacion', parametro: 'caudal_entrada', nombre: 'Caudal de entrada', unidad: 'L/s', minimo: 0.015, maximo: 1.4),
         UmbralAlerta(seccion: 'operacion', parametro: 'nivel_tanque', nombre: 'Nivel mínimo de tanque', unidad: '%', minimo: 40),
         UmbralAlerta(seccion: 'agua_cruda', parametro: 'ph', nombre: 'pH agua cruda', unidad: 'pH', minimo: 5.0, maximo: 9.0),
         UmbralAlerta(seccion: 'agua_cruda', parametro: 'turbidez', nombre: 'Turbidez agua cruda', unidad: 'UJT', minimo: 0, maximo: 10),

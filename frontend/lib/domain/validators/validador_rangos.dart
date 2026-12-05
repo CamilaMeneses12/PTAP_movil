@@ -144,8 +144,11 @@ class ValidadorRangos {
   static double cloroMax = 2.0;           // mg/L
 
   // 3. Hidráulica y Red (Operación de Planta PTAP SENA)
-  static double caudalEntradaMin = 110.0; // L/s
-  static double caudalEntradaMax = 140.0; // L/s
+  // Caudal que llega a la planta: de 0,015 L/s hasta 1,4 L/s, que es el máximo que le llega.
+  static double caudalEntradaMin = 0.015; // L/s
+  static double caudalEntradaMax = 1.4;   // L/s
+  /// Caudal promedio que trata la planta (referencia, no es un límite).
+  static const double caudalTratadoPromedio = 0.77; // L/s
   static double nivelTanqueMin = 40.0;    // %
   static const double nivelTanqueCritico = 20.0;// %
 
@@ -332,7 +335,7 @@ class ValidadorRangos {
     return EvaluacionRango.correcto('mg/L', valor: valor, min: cloroMin, max: cloroMax);
   }
 
-  /// Valida Caudal de Entrada a Planta (110 - 140 L/s)
+  /// Valida Caudal de Entrada a Planta (0,015 - 1,4 L/s)
   static EvaluacionRango validarCaudalEntrada(double? valor) {
     if (valor == null) return EvaluacionRango.correcto('L/s');
     if (valor <= 0) {

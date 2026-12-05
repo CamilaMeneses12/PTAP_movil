@@ -35,6 +35,7 @@ class _FormularioFisicoquimicoScreenState
 
   // Agua Cruda
   final _crudaCaudalController = TextEditingController();
+  static final _fCaudal = NumberFormat('0.###', 'es_CO');
   final _crudaPhController = TextEditingController();
   final _crudaTurbidezController = TextEditingController();
   final _crudaColorController = TextEditingController();
@@ -580,7 +581,11 @@ class _FormularioFisicoquimicoScreenState
                                   ),
                                   onChanged: (_) => setState(() {}),
                                 ),
-                                const IndicadorRangoPermitido(textoRango: '110–140 L/s'),
+                                IndicadorRangoPermitido(
+                                  textoRango: '${_fCaudal.format(ValidadorRangos.caudalEntradaMin)}–'
+                                      '${_fCaudal.format(ValidadorRangos.caudalEntradaMax)} L/s · '
+                                      'prom. tratado ${_fCaudal.format(ValidadorRangos.caudalTratadoPromedio)} L/s',
+                                ),
                                 MensajeFueraDeRango(
                                   evaluacion: ValidadorRangos.validarCaudalEntrada(_parse(_crudaCaudalController)),
                                 ),

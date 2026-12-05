@@ -379,7 +379,7 @@ class SeccionUmbralesPerfil extends StatelessWidget {
   }
 
   Future<void> _editar(BuildContext context, UmbralAlerta u) async {
-    final f = NumberFormat('#.##', 'es_CO');
+    final f = NumberFormat('0.###', 'es_CO');
     final minCtrl = TextEditingController(text: u.minimo == null ? '' : f.format(u.minimo));
     final maxCtrl = TextEditingController(text: u.maximo == null ? '' : f.format(u.maximo));
     final formato = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))];

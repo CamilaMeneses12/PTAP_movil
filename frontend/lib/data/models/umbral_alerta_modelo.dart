@@ -29,9 +29,9 @@ class UmbralAlerta {
   /// true cuando solo existe límite inferior (nivel mínimo de tanque)
   bool get soloMinimo => minimo != null && maximo == null;
 
-  /// Texto legible del rango, con coma decimal (es_CO): "110–140 L/s", "máx. 2 NTU", "mín. 40 %"
+  /// Texto legible del rango, con coma decimal (es_CO): "0,015–1,4 L/s", "máx. 2 NTU", "mín. 40 %"
   String get rangoTexto {
-    final f = NumberFormat('#,##0.##', 'es_CO');
+    final f = NumberFormat('#,##0.###', 'es_CO');
     final u = (unidad.isEmpty || unidad == 'pH') ? '' : ' $unidad';
     if (soloMinimo) return 'mín. ${f.format(minimo)}$u';
     if (soloMaximo) return 'máx. ${f.format(maximo)}$u';

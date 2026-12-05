@@ -70,8 +70,8 @@ create table if not exists public.rangos_parametros (
     parametro text not null,
     nombre_visible text not null,
     unidad text not null,
-    valor_minimo numeric(8,2),
-    valor_maximo numeric(8,2),
+    valor_minimo numeric(10,3),
+    valor_maximo numeric(10,3),
     norma_referencia text default 'Resolución 2115 de 2007',
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now(),
@@ -435,7 +435,7 @@ alter table public.rangos_parametros add constraint rangos_parametros_seccion_ch
     check (seccion in ('agua_cruda', 'agua_filtrada', 'agua_clorada', 'puntos_control', 'operacion'));
 
 insert into public.rangos_parametros (seccion, parametro, nombre_visible, unidad, valor_minimo, valor_maximo, norma_referencia) values
-    ('operacion', 'caudal_entrada', 'Caudal de entrada', 'L/s', 110.0, 140.0, 'Control operativo PTAP'),
+    ('operacion', 'caudal_entrada', 'Caudal de entrada', 'L/s', 0.015, 1.4, 'Control operativo PTAP'),
     ('operacion', 'nivel_tanque', 'Nivel mínimo de tanque', '%', 40.0, null, 'Control operativo PTAP')
 on conflict (seccion, parametro) do nothing;
 
