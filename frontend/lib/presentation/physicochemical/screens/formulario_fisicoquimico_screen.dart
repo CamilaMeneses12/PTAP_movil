@@ -580,7 +580,7 @@ class _FormularioFisicoquimicoScreenState
                                   ),
                                   onChanged: (_) => setState(() {}),
                                 ),
-                                const IndicadorRangoPermitido(textoRango: '110–140 L/s'),
+                                IndicadorRangoPermitido(textoRango: ValidadorRangos.rangoCaudalEntradaTexto),
                                 MensajeFueraDeRango(
                                   evaluacion: ValidadorRangos.validarCaudalEntrada(_parse(_crudaCaudalController)),
                                 ),

@@ -75,7 +75,9 @@ class EvaluacionRango {
     required String explicacion,
     String severidad = 'advertencia',
   }) {
-    final format = NumberFormat('#,##0.0#', 'es_CO');
+    // Hasta 3 decimales para no redondear límites pequeños (caudal mínimo 0,015 L/s).
+    final format = NumberFormat('#,##0.0##', 'es_CO');
+    final formatPct = NumberFormat('#,##0.0#', 'es_CO');
     final valorTxt = format.format(valor);
     final minTxt = minimo != null ? format.format(minimo) : null;
     final maxTxt = maximo != null ? format.format(maximo) : null;
@@ -95,7 +97,7 @@ class EvaluacionRango {
     }
 
     final difTxt = format.format(dif);
-    final pctTxt = format.format(pct);
+    final pctTxt = formatPct.format(pct);
     final uEspacio = (unidad.trim().isEmpty || unidad == 'pH') ? '' : ' $unidad';
 
     final limiteTxt = tipo == 'por_encima' ? maxTxt : minTxt;
@@ -144,8 +146,11 @@ class ValidadorRangos {
   static double cloroMax = 2.0;           // mg/L
 
   // 3. Hidráulica y Red (Operación de Planta PTAP SENA)
-  static double caudalEntradaMin = 110.0; // L/s
-  static double caudalEntradaMax = 140.0; // L/s
+  // Caudal de entrada de la PTAP La Salada: llega entre 0,015 y 1,4 L/s (máximo que recibe la
+  // planta) y el caudal promedio tratado es 0,77 L/s (dato de operación de la planta).
+  static double caudalEntradaMin = 0.015; // L/s
+  static double caudalEntradaMax = 1.4; // L/s
+  static const double caudalEntradaPromedio = 0.77; // L/s
   static double nivelTanqueMin = 40.0;    // %
   static const double nivelTanqueCritico = 20.0;// %
 
@@ -332,7 +337,13 @@ class ValidadorRangos {
     return EvaluacionRango.correcto('mg/L', valor: valor, min: cloroMin, max: cloroMax);
   }
 
-  /// Valida Caudal de Entrada a Planta (110 - 140 L/s)
+  static String _fmtCaudal(double v) => NumberFormat('#,##0.###', 'es_CO').format(v);
+
+  /// Texto del rango del caudal de entrada para los formularios: "0,015–1,4 L/s".
+  static String get rangoCaudalEntradaTexto =>
+      '${_fmtCaudal(caudalEntradaMin)}–${_fmtCaudal(caudalEntradaMax)} L/s · prom. ${_fmtCaudal(caudalEntradaPromedio)}';
+
+  /// Valida Caudal de Entrada a Planta (0,015 - 1,4 L/s)
   static EvaluacionRango validarCaudalEntrada(double? valor) {
     if (valor == null) return EvaluacionRango.correcto('L/s');
     if (valor <= 0) {
@@ -352,8 +363,11 @@ class ValidadorRangos {
         maximo: caudalEntradaMax,
         unidad: 'L/s',
         severidad: esMayor ? 'critica' : 'advertencia',
-        explicacion:
-            'Puede superar la capacidad de tratamiento / indicar falla en la captación.',
+        explicacion: esMayor
+            ? 'Supera el máximo que recibe la planta (${_fmtCaudal(caudalEntradaMax)} L/s); revise la captación y '
+                'la capacidad de tratamiento. El caudal promedio tratado es ${_fmtCaudal(caudalEntradaPromedio)} L/s.'
+            : 'Llega menos agua de lo normal; revise la captación o la aducción. El caudal promedio tratado es '
+                '${_fmtCaudal(caudalEntradaPromedio)} L/s.',
       );
     }
     return EvaluacionRango.correcto('L/s', valor: valor, min: caudalEntradaMin, max: caudalEntradaMax);
