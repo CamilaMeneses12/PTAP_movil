@@ -280,6 +280,9 @@ class _TarjetaClaveState extends State<_TarjetaClave> {
               const SizedBox(width: 4),
               ElevatedButton(
                 key: const Key('guardar_clave'),
+                // El tema global pide ancho mínimo infinito (Size.fromHeight); dentro de un Row
+                // eso impide dibujar el botón. Aquí se le da un ancho mínimo finito.
+                style: ElevatedButton.styleFrom(minimumSize: const Size(0, 44)),
                 onPressed: a.verificando ? null : _guardar,
                 child: Text(a.verificando ? 'Verificando…' : 'Guardar clave'),
               ),

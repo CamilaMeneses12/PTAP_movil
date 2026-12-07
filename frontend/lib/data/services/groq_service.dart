@@ -63,7 +63,8 @@ class GroqService {
         'model': modelo,
         'messages': [for (final m in mensajes) m.toJson()],
         'stream': true,
-        'temperature': 0.3,
+        // 0: la respuesta debe ser lo más estable posible (salida JSON validada contra el RAC).
+        'temperature': 0,
         // El modelo razona antes de contestar: poco razonamiento (más rápido y gasta menos del
         // límite gratuito) y oculto, para que solo llegue la respuesta.
         'reasoning_effort': 'low',

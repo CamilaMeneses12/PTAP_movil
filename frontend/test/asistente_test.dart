@@ -2,19 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:planta_agua/core/theme/app_theme.dart';
 import 'package:planta_agua/data/local/almacen_clave.dart';
 import 'package:planta_agua/data/models/item_historial_modelo.dart';
 import 'package:planta_agua/data/models/usuario_perfil.dart';
 import 'package:planta_agua/data/repositories/umbrales_repository.dart';
 import 'package:planta_agua/data/services/groq_service.dart';
 import 'package:planta_agua/domain/asistente/asistente_logica.dart';
+import 'package:planta_agua/domain/rac/rac_embebido.dart';
 import 'package:planta_agua/presentation/asistente/providers/asistente_provider.dart';
 import 'package:planta_agua/presentation/asistente/screens/asistente_screen.dart';
 import 'package:planta_agua/presentation/auth/providers/auth_provider.dart';
 import 'package:planta_agua/presentation/history/providers/historial_provider.dart';
 import 'package:planta_agua/presentation/settings/providers/umbrales_provider.dart';
 
-/// Groq de mentira: no usa la red y responde un texto fijo.
+/// Groq de mentira: no usa la red y responde un JSON fijo con el formato obligatorio del RAC.
 class GroqFalso extends GroqService {
   static const claveBuena = 'gsk_clave_de_prueba_1234';
   List<MensajeChat>? ultimaConversacion;
@@ -29,8 +31,10 @@ class GroqFalso extends GroqService {
   Stream<String> conversar(String clave, List<MensajeChat> mensajes) async* {
     ultimaConversacion = mensajes;
     if (errorAlConversar != 0) throw GroqException(GroqService.mensajeDeError(errorAlConversar, ''), estado: errorAlConversar);
-    yield 'El cloro ';
-    yield 'está bajo.';
+    yield '{"id_evaluacion":"EV-prueba","estado_evaluacion":"INDETERMINADO","resultado":null,'
+        '"parametros_utilizados":[],"formulas_utilizadas":[],"version_rac":"${RacEmbebido.version}",';
+    yield '"datos_entrada":{},"justificacion":[],"advertencias":[],"parametros_faltantes":[],'
+        '"nivel_confianza":null,"estado_validacion":"PENDIENTE_VALIDACION","respuesta":"El cloro está bajo."}';
   }
 }
 
@@ -139,7 +143,8 @@ void main() {
 
       await prov.enviar('¿Y qué hago?', perfil: _perfil('operario'), registros: registros, umbrales: const []);
       expect(api.ultimaConversacion!.map((m) => m.rol), ['system', 'user', 'assistant', 'user']);
-      expect(api.ultimaConversacion![2].contenido, 'El cloro está bajo.');
+      // El historial reenvía el JSON validado, no el texto mostrado.
+      expect(api.ultimaConversacion![2].contenido, contains('"respuesta":"El cloro está bajo."'));
     });
 
     test('Sin clave o con el límite gratuito agotado explica qué hacer', () async {
@@ -172,7 +177,8 @@ void main() {
           ChangeNotifierProvider(create: (_) => UmbralesProvider()),
           ChangeNotifierProvider(create: (_) => AsistenteProvider(api: GroqFalso(), almacen: AlmacenClaveMemoria())),
         ],
-        child: const MaterialApp(home: AsistenteScreen()),
+        // Con el tema real de la app: así se detectan botones que el tema no deja dibujar.
+        child: MaterialApp(theme: AppTheme.tema, home: const AsistenteScreen()),
       ),
     );
     await tester.pumpAndSettle();
