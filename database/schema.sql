@@ -88,7 +88,7 @@ create table if not exists public.registros_fisicoquimicos (
     sede text not null default 'Sede Principal',
     
     -- Agua Cruda
-    cruda_caudal_entrada numeric(10,2), -- L/s
+    cruda_caudal_entrada numeric(10,3), -- L/s (va de 0,015 a 1,4)
     cruda_ph numeric(4,2),              -- 5.0 - 9.0
     cruda_turbidez numeric(10,2),        -- máx 10 UJT
     cruda_color numeric(10,2),           -- máx 20 UPC
