@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- IMPORTACIÓN DE LOS EXCEL DE LA CARPETA formatos/ — 3 de 3: medidores
 -- 285 jornadas con 2354 lecturas de micromedidores y macromedidor.
--- Generado por database/importar_formatos_excel.py el 02/12/2026. No editar a mano.
+-- Generado por database/importar_formatos_excel.py el 07/12/2026. No editar a mano.
 -- Ejecutar en Supabase › SQL Editor, en orden (1, 2, 3). Es seguro ejecutarlo de nuevo:
 -- cada registro tiene un id fijo y lo que ya está no se duplica.
 -- Quedan a nombre del operario juanpadra@gmail.com (created_by y responsable). Revise docs/REPORTE_IMPORTACION.md.

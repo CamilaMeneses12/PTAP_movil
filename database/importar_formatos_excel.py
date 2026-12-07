@@ -192,6 +192,10 @@ def valor_medido(texto_celda, tipo, campo_desc, seccion, fila):
         if texto_celda not in (None, "") and not isinstance(texto_celda, (int, float)):
             nota(seccion, f"Fila {fila}: {campo_desc} '{texto_celda}' no es un número → no se importa ese valor.")
         return None
+    if tipo == "caudal" and v == 0:
+        # En la planta siempre entra agua: un 0 en el caudal es una casilla que no se llenó.
+        nota(seccion, f"Fila {fila}: {campo_desc} = 0 (casilla sin llenar) → no se importa ese valor.")
+        return None
     minimo, maximo = POSIBLE[tipo]
     if not (minimo <= v <= maximo):
         nota(seccion, f"Fila {fila}: {campo_desc} = {texto_celda} es imposible → no se importa ese valor.")

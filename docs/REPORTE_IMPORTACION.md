@@ -1,6 +1,6 @@
 # Reporte de importación de los Excel de `formatos/`
 
-Generado el 02/12/2026 por `database/importar_formatos_excel.py`.
+Generado el 07/12/2026 por `database/importar_formatos_excel.py`.
 
 ## Resumen
 
@@ -29,7 +29,7 @@ Las filas son las del Excel. Lo omitido no se inventa: si se corrige en el Excel
 - Fila 60: 01/11/2026 sin caudal registrado → omitida.
 - Fila 61: 01/12/2026 sin caudal registrado → omitida.
 
-### Calidad del agua (DO-F-070) (140)
+### Calidad del agua (DO-F-070) (143)
 
 - Fila 10: '29.0' en la columna Fecha (fila de ejemplo) → omitida.
 - Fila 15: pH en ENCC = 77.0 es imposible → no se importa ese valor.
@@ -97,9 +97,11 @@ Las filas son las del Excel. Lo omitido no se inventa: si se corrige en el Excel
 - Fila 229: 06/05/2025 sin hora → se guarda 00:00.
 - Fila 234: 07/05/2025 sin hora → se guarda 00:00.
 - Fila 239: 08/05/2025 sin hora → se guarda 00:00.
+- Fila 239: caudal de entrada = 0 (casilla sin llenar) → no se importa ese valor.
 - Fila 244: 09/05/2025 sin hora → se guarda 00:00.
 - Fila 249: 12/05/2025 sin hora → se guarda 00:00.
 - Fila 254: 13/05/2025 sin hora → se guarda 00:00.
+- Fila 254: caudal de entrada = 0 (casilla sin llenar) → no se importa ese valor.
 - Fila 259: 14/05/2025 sin hora → se guarda 00:00.
 - Fila 264: 15/05/2025 sin hora → se guarda 00:00.
 - Fila 269: 16/05/2025 sin hora → se guarda 00:00.
@@ -154,6 +156,7 @@ Las filas son las del Excel. Lo omitido no se inventa: si se corrige en el Excel
 - Fila 704: 18/09/2025 sin hora → se guarda 00:00.
 - Fila 774: pH agua cruda = 80.0 es imposible → no se importa ese valor.
 - Fila 854: pH agua tratada = 75.0 es imposible → no se importa ese valor.
+- Fila 934: caudal de entrada = 0 (casilla sin llenar) → no se importa ese valor.
 - Fila 994: fecha 18/12/2026 fuera de 2025–hoy (posible año mal digitado) → registro omitido.
 - Fila 999: fecha 19/12/2026 fuera de 2025–hoy (posible año mal digitado) → registro omitido.
 - Fila 1004: fecha 22/12/2026 fuera de 2025–hoy (posible año mal digitado) → registro omitido.

@@ -9,7 +9,7 @@
 --    anterior (110–140), para no pisar un rango que un administrador ya haya ajustado.
 --
 -- Ejecutar UNA VEZ en Supabase › SQL Editor, después de las migraciones anteriores.
--- Es seguro ejecutarla de nuevo. No cambia ningún registro guardado.
+-- Es seguro ejecutarla de nuevo. Solo cambia los 3 caudales en 0 del Excel (punto 3).
 -- ==============================================================================
 
 alter table public.registros_fisicoquimicos alter column cruda_caudal_entrada type numeric(10,3);
@@ -24,3 +24,10 @@ on conflict (seccion, parametro) do update
         valor_maximo = excluded.valor_maximo,
         norma_referencia = excluded.norma_referencia
     where public.rangos_parametros.valor_minimo = 110 and public.rangos_parametros.valor_maximo = 140;
+
+-- 3. En el Excel, el caudal de entrada de 08/05/2025, 13/05/2025 y 28/11/2025 quedó en 0 porque esas
+--    casillas no se llenaron (en la planta siempre entra agua). Si ya se importaron, quedan vacías.
+update public.registros_fisicoquimicos set cruda_caudal_entrada = null
+where cruda_caudal_entrada = 0
+  and id in ('00ff085b-af62-50e9-93fa-13665c52c1f4', '66a35e3f-994a-5676-a57d-abb78742450b',
+             'cbd6fbd9-7138-5c96-85c1-6a7ee2934d8f');

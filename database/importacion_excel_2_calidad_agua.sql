@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- IMPORTACIÓN DE LOS EXCEL DE LA CARPETA formatos/ — 2 de 3: calidad del agua (DO-F-070)
 -- 267 registros diarios y 927 mediciones en puntos de control de la red.
--- Generado por database/importar_formatos_excel.py el 02/12/2026. No editar a mano.
+-- Generado por database/importar_formatos_excel.py el 07/12/2026. No editar a mano.
 -- Ejecutar en Supabase › SQL Editor, en orden (1, 2, 3). Es seguro ejecutarlo de nuevo:
 -- cada registro tiene un id fijo y lo que ya está no se duplica.
 -- Quedan a nombre del operario juanpadra@gmail.com (created_by y responsable). Revise docs/REPORTE_IMPORTACION.md.
@@ -65,10 +65,10 @@ begin
     ('e8e76a43-de42-50b2-bf50-1497afc24ae8', '2025-05-05', '00:00', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', 0.5, 8.2, 1.68, 0.0, null, '0,15', 1.77, 7.8, 0.0, 7.9, 0.0, 1.95, null, v_nombre, false, v_operario),
     ('05721245-82e6-5cc2-b3cd-cb90b8348b2d', '2025-05-06', '00:00', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', 0.7, 8.2, 1.16, 30.0, null, '0,2', 2.82, 7.9, 0.0, 7.9, 0.0, 1.51, null, v_nombre, true, v_operario),
     ('65911ac3-2944-5485-8590-2aea16fa309f', '2025-05-07', '00:00', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', 0.7, 8.1, 0.6, 25.0, null, '0,1', 2.43, 7.9, 0.0, 8.0, 0.0, 1.74, null, v_nombre, true, v_operario),
-    ('00ff085b-af62-50e9-93fa-13665c52c1f4', '2025-05-08', '00:00', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', 0.0, 7.8, 1.13, 25.0, null, '0,0', 1.8, 7.9, 0.0, 8.0, 0.0, 1.88, null, v_nombre, true, v_operario),
+    ('00ff085b-af62-50e9-93fa-13665c52c1f4', '2025-05-08', '00:00', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', null, 7.8, 1.13, 25.0, null, '0,0', 1.8, 7.9, 0.0, 8.0, 0.0, 1.88, null, v_nombre, true, v_operario),
     ('2b8d00f3-5921-55a7-9cbb-ce58c737f203', '2025-05-09', '00:00', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', 0.7, 8.0, 1.11, 20.0, null, '0,2', 2.05, 7.8, 0.09, 8.0, 0.0, 1.66, null, v_nombre, true, v_operario),
     ('1fb40aee-f26a-5d1a-bdc2-212ec617cbf5', '2025-05-12', '00:00', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', 0.7, 8.3, 1.67, 10.0, null, '0,2', 4.18, 7.9, 0.0, 8.1, 0.0, 1.97, null, v_nombre, true, v_operario),
-    ('66a35e3f-994a-5676-a57d-abb78742450b', '2025-05-13', '00:00', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', 0.0, 8.0, 22.4, 65.0, null, '0,0', 0.11, 7.9, 0.04, 7.9, 0.0, 1.52, null, v_nombre, true, v_operario),
+    ('66a35e3f-994a-5676-a57d-abb78742450b', '2025-05-13', '00:00', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', null, 8.0, 22.4, 65.0, null, '0,0', 0.11, 7.9, 0.04, 7.9, 0.0, 1.52, null, v_nombre, true, v_operario),
     ('37ffab37-6c17-5b11-b9d2-5d7f3939cbc2', '2025-05-14', '00:00', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', 0.7, null, null, null, null, '0,2', 3.98, 7.9, 0.07, 7.8, 0.0, 1.61, null, v_nombre, true, v_operario),
     ('93073475-48b2-5fa8-b030-9a2ce78d2e96', '2025-05-15', '00:00', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', 0.7, 8.1, 10.35, 45.0, null, '0,2', 4.38, 8.0, 0.0, 7.7, 0.0, 1.97, null, v_nombre, true, v_operario),
     ('efa94a1a-1b8e-5145-9c72-c2fb8c974f4c', '2025-05-16', '00:00', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', 0.7, 8.1, 6.16, 25.0, null, '0,2', 4.16, 8.0, 0.0, 7.8, 0.0, 1.2, null, v_nombre, true, v_operario),
@@ -197,7 +197,7 @@ begin
     ('aa0a4060-9e9e-5276-93f1-3ff5cd204590', '2025-11-25', '08:20', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', 0.6, 7.9, 16.0, 55.0, null, '0,05', 2.34, 7.8, 0.0, 7.5, 0.0, 1.96, null, v_nombre, true, v_operario),
     ('ec2247d3-6378-5e26-bfce-07fd226d53c7', '2025-11-26', '08:20', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', 0.9, 7.8, 15.0, 40.0, null, '0,05', 2.14, 7.9, 0.0, 7.4, 0.0, 1.94, null, v_nombre, true, v_operario),
     ('dc3476af-1aa8-5066-b3a3-64c113d09e6d', '2025-11-27', '08:20', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', 0.7, 7.8, 8.0, 15.0, null, '0,05', 1.77, 7.8, 0.0, 7.5, 0.0, 1.9, null, v_nombre, false, v_operario),
-    ('cbd6fbd9-7138-5c96-85c1-6a7ee2934d8f', '2025-11-28', '08:30', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', 0.0, 7.8, 4.57, 20.0, null, '0,05', 1.94, 7.7, 0.0, 7.6, 0.0, 1.2, null, v_nombre, false, v_operario),
+    ('cbd6fbd9-7138-5c96-85c1-6a7ee2934d8f', '2025-11-28', '08:30', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', null, 7.8, 4.57, 20.0, null, '0,05', 1.94, 7.7, 0.0, 7.6, 0.0, 1.2, null, v_nombre, false, v_operario),
     ('39d1410d-6697-5887-a39f-5d44297a9a18', '2025-12-01', '08:20', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', 0.7, 7.8, 8.0, 10.0, null, '0,05', 1.24, 7.9, 0.0, 7.3, 0.0, 1.58, null, v_nombre, false, v_operario),
     ('20604976-5910-5d8e-920d-68efe6612c8d', '2025-12-02', '08:20', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', 0.9, 7.8, 10.0, 7.88, null, '0,05', 1.2, 7.8, 0.24, 7.4, 0.0, 1.13, null, v_nombre, false, v_operario),
     ('43e409de-49ab-5b73-9e80-581cd8857a40', '2025-12-03', '08:20', 'Antioquia', 'Centro de los Recursos Naturales Renovables La Salada', 'Sede Principal', 0.9, 7.9, 3.0, 15.0, null, '0,05', 1.21, 7.8, 0.0, 7.5, 0.0, 1.25, null, v_nombre, false, v_operario),

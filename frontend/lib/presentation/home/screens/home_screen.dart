@@ -179,7 +179,7 @@ class HomeScreen extends StatelessWidget {
                   Expanded(
                     child: TarjetaKpi(
                       key: const Key('kpi_caudal'),
-                      titulo: 'Caudal de entrada',
+                      titulo: 'Caudal quebrada La Seca',
                       valor: caudal == null ? '—' : _num.format(caudal.ultimo.caudalLS),
                       unidad: caudal == null ? '' : 'L/s',
                       icono: Icons.arrow_downward_rounded,
