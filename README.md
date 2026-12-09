@@ -33,7 +33,7 @@ PTAP_movil/
 │   ├── test/            #   pruebas automatizadas (flutter test)
 │   ├── android/         #   proyecto Android (video de bienvenida nativo, íconos)
 │   └── assets/          #   modelo del lector de medidores y datos históricos del Excel
-├── backend/             # API del Asistente PTAP (NestJS + PostgreSQL) y servidor MCP
+├── backend/             # API del Asistente PTAP (NestJS + PostgreSQL)
 ├── database/            # Supabase: esquema, migraciones e importación de los Excel
 ├── docs/                # Documentación: API, guía de Supabase, reporte de importación
 ├── formatos/            # Excel originales (DO-F-070 y cálculo de caudal)
@@ -77,7 +77,7 @@ proyecto), ver [docs/FIRMA_ANDROID.md](docs/FIRMA_ANDROID.md).
 Ver [docs/GUIA_SUPABASE.md](docs/GUIA_SUPABASE.md): esquema, migraciones e importación de los
 datos de `formatos/` en el orden correcto.
 
-### Backend (opcional: servidor MCP)
+### Backend (opcional: API del Asistente PTAP)
 
 Ver [docs/API_ASISTENTE_PTAP.md](docs/API_ASISTENTE_PTAP.md).
 

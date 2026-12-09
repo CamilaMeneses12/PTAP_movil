@@ -81,7 +81,7 @@ Debe aparecer: `API del Asistente PTAP en http://localhost:3100 (documentación 
 
 1. El usuario inicia sesión con `POST /api/auth/entrar` y recibe un **token JWT**.
 2. En cada petición protegida envía el encabezado `Authorization: Bearer <token>`.
-3. El token de la app dura **8 horas**; el token para asistentes MCP dura **7 días**.
+3. El token de la app dura **8 horas**.
 
 | Rol | Qué puede hacer |
 |---|---|
@@ -105,7 +105,6 @@ Resumen (🔓 pública, 🔒 requiere token, 👑 solo administrador):
 | POST | `/api/auth/registro` | 🔓 | Crear una cuenta |
 | POST | `/api/auth/entrar` | 🔓 | Iniciar sesión y obtener el token |
 | GET | `/api/auth/yo` | 🔒 | Ver el usuario dueño del token |
-| POST | `/api/auth/token-mcp` | 🔒 | Obtener token para conectar un asistente de IA (MCP) |
 | GET | `/api/usuarios` | 👑 | Listar usuarios |
 | PATCH | `/api/usuarios/{id}/rol` | 👑 | Cambiar el rol de un usuario |
 | GET | `/api/registros` | 🔒 | Listar registros |
@@ -196,12 +195,6 @@ Errores: `401` correo o clave incorrectos, `429` más de 10 intentos por minuto.
 Devuelve el usuario del token:
 ```json
 { "id": "c1520e50-...", "nombre": "Administrador", "correo": "admin@ptap.test", "rol": "administrador" }
-```
-
-#### `POST /api/auth/token-mcp` 🔒
-Devuelve un token de 7 días para conectar un asistente de IA por el protocolo MCP:
-```json
-{ "token": "eyJ...", "vigencia": "7 días", "rol": "administrador" }
 ```
 
 #### `GET /api/usuarios` 👑

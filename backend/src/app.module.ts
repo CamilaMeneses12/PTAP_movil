@@ -4,7 +4,6 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { opcionesBaseDatos } from './base-datos/opciones.js';
 import { ChatModule } from './chat/chat.module.js';
-import { McpModule } from './mcp/mcp.module.js';
 import { PlantaModule } from './planta/planta.module.js';
 import { RegistrosModule } from './registros/registros.module.js';
 import { SaludController } from './salud.controller.js';
@@ -19,7 +18,6 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
     UsuariosModule,
     RegistrosModule,
     ChatModule,
-    McpModule,
   ],
   controllers: [SaludController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

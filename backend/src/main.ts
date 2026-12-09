@@ -22,7 +22,7 @@ const documento = SwaggerModule.createDocument(
   app,
   new DocumentBuilder()
     .setTitle('API del Asistente PTAP')
-    .setDescription('Usuarios, roles, registros de la planta, chatbot (nube + local) y servidor MCP')
+    .setDescription('Usuarios, roles, registros de la planta, y chatbot (nube + local)')
     .setVersion('1.0.0')
     .addBearerAuth()
     .build(),
