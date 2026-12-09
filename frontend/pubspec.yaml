@@ -28,6 +28,7 @@ dependencies:
   image: ^4.3.0
   tflite_flutter: ^0.12.1
   flutter_secure_storage: ^11.2.0
+  material_ui: ^1.10.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
