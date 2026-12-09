@@ -237,9 +237,10 @@ class IndicadoresPlanta {
     return candidatos.isEmpty ? null : candidatos.last;
   }
 
-  /// Remoción de turbidez % = (cruda − filtrada) ÷ cruda × 100. Null si la cruda es 0 o falta un dato.
+  /// Remoción de turbidez % = (cruda − filtrada) ÷ cruda × 100. Null si la cruda es 0, falta un dato
+  /// o la filtrada supera a la cruda (dato mal digitado, como cruda 0,01 NTU: daría −12.000 %).
   static double? remocionTurbidez({required double? cruda, required double? filtrada}) {
-    if (cruda == null || filtrada == null || cruda <= 0 || filtrada < 0) return null;
+    if (cruda == null || filtrada == null || cruda <= 0 || filtrada < 0 || filtrada > cruda) return null;
     return (cruda - filtrada) / cruda * 100;
   }
 

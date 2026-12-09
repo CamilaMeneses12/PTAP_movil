@@ -214,6 +214,8 @@ void main() {
       expect(IndicadoresPlanta.remocionTurbidez(cruda: 0, filtrada: 0), isNull);
       expect(IndicadoresPlanta.remocionTurbidez(cruda: null, filtrada: 1), isNull);
       expect(IndicadoresPlanta.remocionTurbidez(cruda: 10, filtrada: null), isNull);
+      // Filtrada mayor que la cruda (cruda 0,01 del histórico): no hay remoción que calcular.
+      expect(IndicadoresPlanta.remocionTurbidez(cruda: 0.01, filtrada: 1.21), isNull);
     });
 
     test('dosis de coagulante: número con coma o punto; texto o vacío → — (null)', () {
