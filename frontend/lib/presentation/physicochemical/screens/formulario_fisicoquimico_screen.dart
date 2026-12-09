@@ -7,6 +7,7 @@ import '../../../core/utils/identificador.dart';
 import '../../../data/models/alerta_sistema_modelo.dart';
 import '../../../data/models/registro_fisicoquimico.dart';
 import '../../../domain/alertas/catalogo_parametros_alerta.dart';
+import '../../../domain/calculations/indicadores_planta.dart';
 import '../../../domain/catalogos/puntos_control_red.dart';
 import '../../../domain/validators/validador_campos.dart';
 import '../../../domain/validators/validador_rangos.dart';
@@ -153,6 +154,30 @@ class _FormularioFisicoquimicoScreenState
       return;
     }
 
+    // Caudal de entrada fuera de lo habitual (p. ej. 0,015 L/s): no se bloquea, se pide confirmar.
+    final caudalEntrada = _parse(_crudaCaudalController);
+    if (IndicadoresPlanta.caudalEntradaAtipico(caudalEntrada)) {
+      final confirmado = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          key: const Key('dialogo_caudal_atipico'),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Text('Dato atípico, ¿confirmar?'),
+          content: Text(
+            'El caudal de entrada de ${NumberFormat('#,##0.0##', 'es_CO').format(caudalEntrada)} L/s está fuera '
+            'de lo habitual (promedio ${NumberFormat('#,##0.0##', 'es_CO').format(ValidadorRangos.caudalEntradaPromedio)} L/s, '
+            'máximo ${NumberFormat('#,##0.0##', 'es_CO').format(ValidadorRangos.caudalEntradaMax)} L/s). '
+            'Verifique la lectura antes de guardar.',
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Corregir')),
+            ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Confirmar')),
+          ],
+        ),
+      );
+      if (confirmado != true || !mounted) return;
+    }
+
     final hallazgos = _obtenerHallazgos();
     final evaluaciones = hallazgos.map((h) => h.evaluacion).toList();
     final hayAlertas = evaluaciones.isNotEmpty;
@@ -285,7 +310,7 @@ class _FormularioFisicoquimicoScreenState
       crudaTurbidez: _parse(_crudaTurbidezController),
       crudaColor: _parse(_crudaColorController),
       crudaDureza: _parse(_crudaDurezaController),
-      crudaDosisCoagulante: _crudaDosisCoagulanteController.text.trim(),
+      crudaDosisCoagulante: _crudaDosisCoagulanteController.text.trim().replaceAll(',', '.'),
       filtradaTurbidez: _parse(_filtradaTurbidezController),
       filtradaPh: _parse(_filtradaPhController),
       cloradaTurbidez: _parse(_cloradaTurbidezController),
@@ -591,6 +616,7 @@ class _FormularioFisicoquimicoScreenState
                               children: [
                                 TextFormField(
                                   controller: _crudaCaudalController,
+                                  validator: (v) => ValidadorCampos.numero(v),
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                   decoration: const InputDecoration(
                                     labelText: 'Caudal entrada',
@@ -639,6 +665,7 @@ class _FormularioFisicoquimicoScreenState
                               children: [
                                 TextFormField(
                                   controller: _crudaTurbidezController,
+                                  validator: (v) => ValidadorCampos.numero(v),
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                   decoration: const InputDecoration(
                                     labelText: 'Turbidez entrada',
@@ -660,6 +687,7 @@ class _FormularioFisicoquimicoScreenState
                               children: [
                                 TextFormField(
                                   controller: _crudaColorController,
+                                  validator: (v) => ValidadorCampos.numero(v),
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                   decoration: const InputDecoration(
                                     labelText: 'Color',
@@ -694,6 +722,7 @@ class _FormularioFisicoquimicoScreenState
                           Expanded(
                             child: TextFormField(
                               controller: _crudaDurezaController,
+                              validator: (v) => ValidadorCampos.numero(v),
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               decoration: const InputDecoration(
                                 labelText: 'Dureza',
@@ -705,9 +734,11 @@ class _FormularioFisicoquimicoScreenState
                           Expanded(
                             child: TextFormField(
                               controller: _crudaDosisCoagulanteController,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              validator: (v) => ValidadorCampos.numero(v),
                               decoration: const InputDecoration(
                                 labelText: 'Dosis coagulante',
-                                hintText: 'mg/L o test',
+                                suffixText: 'mg/L',
                               ),
                             ),
                           ),
@@ -784,6 +815,7 @@ class _FormularioFisicoquimicoScreenState
                               children: [
                                 TextFormField(
                                   controller: _filtradaTurbidezController,
+                                  validator: (v) => ValidadorCampos.numero(v),
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                   decoration: const InputDecoration(
                                     labelText: 'Turbidez filtrada',
@@ -864,6 +896,7 @@ class _FormularioFisicoquimicoScreenState
                               children: [
                                 TextFormField(
                                   controller: _cloradaTurbidezController,
+                                  validator: (v) => ValidadorCampos.numero(v),
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                   decoration: const InputDecoration(
                                     labelText: 'Turbidez',
@@ -890,6 +923,7 @@ class _FormularioFisicoquimicoScreenState
                               children: [
                                 TextFormField(
                                   controller: _cloradaColorController,
+                                  validator: (v) => ValidadorCampos.numero(v),
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                   decoration: const InputDecoration(
                                     labelText: 'Color Aparente',
@@ -911,6 +945,7 @@ class _FormularioFisicoquimicoScreenState
                               children: [
                                 TextFormField(
                                   controller: _cloradaCloroController,
+                                  validator: (v) => ValidadorCampos.numero(v),
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                   decoration: const InputDecoration(
                                     labelText: 'Cloro residual',

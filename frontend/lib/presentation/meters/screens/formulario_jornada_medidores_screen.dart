@@ -10,6 +10,7 @@ import '../../../data/models/medidores_modelos.dart';
 import '../../../data/services/foto_lectura_service.dart';
 import '../../../domain/calculations/calculos_medidores.dart';
 import '../../../domain/alertas/catalogo_parametros_alerta.dart';
+import '../../../domain/validators/validador_campos.dart';
 import '../../../domain/validators/validador_rangos.dart';
 import '../../alerts/providers/alertas_provider.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -623,15 +624,7 @@ class _FormularioJornadaMedidoresScreenState
                                     onPressed: () => _abrirCamara([m]),
                                   ),
                                 ),
-                                validator: (v) {
-                                  if (v == null || v.trim().isEmpty) {
-                                    return 'Requerido';
-                                  }
-                                  if (double.tryParse(v.replaceAll(',', '.')) == null) {
-                                    return 'Número inválido';
-                                  }
-                                  return null;
-                                },
+                                validator: (v) => ValidadorCampos.numero(v, requerido: true),
                                 onChanged: (_) => setState(() {
                                   // Si se edita a mano un valor leído por cámara, queda como corregido
                                   if (_metodos[m.id] == 'camara_ocr') _metodos[m.id] = 'ocr_editado';
