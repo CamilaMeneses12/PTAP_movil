@@ -12,6 +12,7 @@ import '../../common/widgets/banner_estado_planta.dart';
 import '../../common/widgets/chip_estado.dart';
 import '../../common/widgets/tarjeta_kpi.dart';
 import '../../../domain/alertas/catalogo_parametros_alerta.dart';
+import '../../../domain/calculations/indicadores_planta.dart';
 import '../../../domain/calculations/resumen_inicio.dart';
 import '../../flow/providers/caudal_provider.dart';
 import '../../history/providers/historial_provider.dart';
@@ -42,6 +43,9 @@ class HomeScreen extends StatelessWidget {
     final caudal = ResumenInicio.caudalQuebrada(caudalProv.aforos);
     final jornada = ResumenInicio.ultimaJornada(medidoresProv.jornadas);
     final resumenAlertas = ResumenInicio.resumenAlertas(alertasProv.activas);
+    final caudalEntrada = IndicadoresPlanta.resumenCaudalEntrada(fisicoProv.registros);
+    final caudalBajoRango =
+        caudal != null && IndicadoresPlanta.estadoCaudalQuebrada(caudal.ultimo.caudalLS) == EstadoRangoCaudal.bajoRango;
     final VoidCallback? registrarFisico = puedeEditar ? () => context.push(AppRoutes.fisicoquimicoNuevo) : null;
 
     return Scaffold(
@@ -185,6 +189,7 @@ class HomeScreen extends StatelessWidget {
                       icono: Icons.arrow_downward_rounded,
                       variacion: _variacionCaudal(caudal),
                       variacionPositiva: (caudal?.diferenciaLS ?? 0) >= 0,
+                      etiquetaEstado: caudalBajoRango ? 'Bajo rango' : null,
                       notaRango: caudal == null
                           ? 'Sin aforos registrados'
                           : 'Rango ${_num.format(CatalogoParametrosAlerta.caudalFuenteMinLS)}–'
@@ -202,7 +207,8 @@ class HomeScreen extends StatelessWidget {
                       icono: Icons.water_drop_outlined,
                       notaRango: jornada == null
                           ? 'Sin jornadas registradas'
-                          : 'Jornada ${DateFormat('dd/MM').format(jornada.fecha)} · pérdida ${_num.format(jornada.porcentajePerdida)} %',
+                          : 'Jornada ${DateFormat('dd/MM').format(jornada.fecha)} · pérdida '
+                                '${_num.format(IndicadoresPlanta.positivo(jornada.porcentajePerdida))} %',
                       alPulsar: () => alCambiarPestana?.call(2),
                     ),
                   ),
@@ -236,6 +242,14 @@ class HomeScreen extends StatelessWidget {
                 caudal: caudal,
                 alRegistrar: puedeEditar ? () => context.push(AppRoutes.caudalNuevo) : null,
                 alVerDetalle: caudal == null ? null : () => context.push(AppRoutes.caudalDetalle, extra: caudal.ultimo),
+              ),
+              TarjetaCaudalEntrada(
+                resumen: caudalEntrada,
+                caudalQuebradaLS: caudal?.ultimo.caudalLS,
+                alRegistrar: registrarFisico,
+                alVerDetalle: caudalEntrada == null
+                    ? null
+                    : () => context.push(AppRoutes.fisicoquimicoDetalle, extra: caudalEntrada.ultimoRegistro),
               ),
               TarjetaPerdidasAgua(
                 jornada: jornada,

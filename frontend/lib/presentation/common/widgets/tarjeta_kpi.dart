@@ -11,6 +11,9 @@ class TarjetaKpi extends StatelessWidget {
   final String? notaRango;
   final VoidCallback? alPulsar;
 
+  /// Etiqueta de estado en naranja (p. ej. "Bajo rango"); se muestra en lugar de la variación.
+  final String? etiquetaEstado;
+
   const TarjetaKpi({
     super.key,
     required this.titulo,
@@ -21,6 +24,7 @@ class TarjetaKpi extends StatelessWidget {
     this.variacionPositiva,
     this.notaRango,
     this.alPulsar,
+    this.etiquetaEstado,
   });
 
   @override
@@ -61,7 +65,19 @@ class TarjetaKpi extends StatelessWidget {
                         size: 19,
                       ),
                     ),
-                    if (variacion != null)
+                    if (etiquetaEstado != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: AppColors.advertenciaFondo,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          etiquetaEstado!,
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.advertencia),
+                        ),
+                      )
+                    else if (variacion != null)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                         decoration: BoxDecoration(

@@ -6,11 +6,13 @@ import 'package:intl/intl.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../data/models/medidores_modelos.dart';
+import '../../../domain/calculations/indicadores_planta.dart';
 import '../../../domain/calculations/resumen_inicio.dart';
 import '../../../domain/validators/validador_rangos.dart';
 
 final _num = NumberFormat('#,##0.0#', 'es_CO');
 final _num2 = NumberFormat('#,##0.00', 'es_CO');
+final _num3 = NumberFormat('#,##0.0##', 'es_CO');
 final _fecha = DateFormat('dd/MM/yyyy');
 
 String _cuando(DateTime fecha, String hora) => '${_fecha.format(fecha)} · $hora';
@@ -418,11 +420,17 @@ class TarjetaCaudalQuebrada extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = caudal;
+    final estado = c == null ? null : IndicadoresPlanta.estadoCaudalQuebrada(c.ultimo.caudalLS);
     return TarjetaInicio(
       titulo: 'Caudal de la Quebrada La Seca',
       icono: Icons.waves_rounded,
-      colorIcono: AppColors.turquesa,
+      colorIcono: estado == EstadoRangoCaudal.bajoRango ? AppColors.advertencia : AppColors.turquesa,
       alPulsar: c == null ? null : alVerDetalle,
+      accion: switch (estado) {
+        EstadoRangoCaudal.bajoRango => _Chip('Bajo rango', AppColors.advertencia, AppColors.advertenciaFondo),
+        EstadoRangoCaudal.sobreRango => _Chip('Sobre rango', AppColors.advertencia, AppColors.advertenciaFondo),
+        _ => null,
+      },
       child: c == null
           ? EstadoVacioInicio(alRegistrar: alRegistrar)
           : Column(
@@ -434,7 +442,11 @@ class TarjetaCaudalQuebrada extends StatelessWidget {
                   children: [
                     Text(
                       _num2.format(c.ultimo.caudalLS),
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                        color: estado == EstadoRangoCaudal.enRango ? AppColors.textoPrincipal : AppColors.advertencia,
+                      ),
                     ),
                     Text(' L/s', style: TextStyle(fontSize: 12, color: AppColors.textoSecundario)),
                     const SizedBox(width: 12),
@@ -476,6 +488,108 @@ class _Variacion extends StatelessWidget {
 }
 
 // -----------------------------------------------------------------------------
+// 4b. Caudal de entrada a la PTAP
+// -----------------------------------------------------------------------------
+class TarjetaCaudalEntrada extends StatelessWidget {
+  final ResumenCaudalEntrada? resumen;
+
+  /// Caudal de la quebrada (último aforo) para el % captado; null si no hay aforos.
+  final double? caudalQuebradaLS;
+  final VoidCallback? alRegistrar;
+  final VoidCallback? alVerDetalle;
+
+  const TarjetaCaudalEntrada({
+    super.key,
+    required this.resumen,
+    required this.caudalQuebradaLS,
+    this.alRegistrar,
+    this.alVerDetalle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final r = resumen;
+    return TarjetaInicio(
+      key: const Key('tarjeta_caudal_entrada'),
+      titulo: 'Caudal de entrada a la PTAP',
+      icono: Icons.input_rounded,
+      alPulsar: r == null ? null : alVerDetalle,
+      child: r == null
+          ? EstadoVacioInicio(alRegistrar: alRegistrar, texto: 'Aún no hay caudal de entrada en el DO-F-070')
+          : _contenido(r),
+    );
+  }
+
+  Widget _contenido(ResumenCaudalEntrada r) {
+    final pct = IndicadoresPlanta.porcentajeCaptado(caudalEntradaLS: r.ultimoLS, caudalQuebradaLS: caudalQuebradaLS);
+    final captado = IndicadoresPlanta.volumenCaptadoM3(caudalLS: r.ultimoLS, horas: r.horasOperacion);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(
+              _num3.format(r.ultimoLS),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
+            ),
+            Text(' L/s', style: TextStyle(fontSize: 12, color: AppColors.textoSecundario)),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                '≈ ${_num.format(captado)} m³ en ${_num.format(r.horasOperacion)} h',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.azulMarino),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(child: _Dato('Promedio', '${_num3.format(r.promedioLS)} L/s')),
+            Expanded(child: _Dato('Mínimo', '${_num3.format(r.minimoLS)} L/s')),
+            Expanded(child: _Dato('Máximo', '${_num3.format(r.maximoLS)} L/s')),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '% de la quebrada que se capta',
+                style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+              ),
+            ),
+            Text(
+              pct == null ? 'N/D' : '${_num.format(pct)} %',
+              key: const Key('porcentaje_captado'),
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: pct == null ? 0 : (pct / 100).clamp(0.0, 1.0),
+            minHeight: 8,
+            backgroundColor: AppColors.azulClaro,
+            valueColor: AlwaysStoppedAnimation(AppColors.azulPrimario),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          'DO-F-070 · ${_cuando(r.ultimoRegistro.fecha, r.ultimoRegistro.hora)} · ${r.cantidad} registros'
+          '${caudalQuebradaLS == null ? ' · sin aforo de la quebrada' : ' · quebrada ${_num2.format(caudalQuebradaLS)} L/s'}',
+          style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+        ),
+      ],
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
 // 5. Pérdidas de agua
 // -----------------------------------------------------------------------------
 class TarjetaPerdidasAgua extends StatelessWidget {
@@ -504,8 +618,20 @@ class TarjetaPerdidasAgua extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(child: _Dato('Macromedidor', '${_num2.format(j.consumoMacromedidor)} m³')),
-                    Expanded(child: _Dato('No registrada', '${_num2.format(j.aguaNoRegistrada)} m³', color: colorPerdida)),
-                    Expanded(child: _Dato('Pérdida', '${_num.format(j.porcentajePerdida)} %', color: colorPerdida)),
+                    Expanded(
+                      child: _Dato(
+                        'No registrada',
+                        '${_num2.format(IndicadoresPlanta.positivo(j.aguaNoRegistrada))} m³',
+                        color: colorPerdida,
+                      ),
+                    ),
+                    Expanded(
+                      child: _Dato(
+                        'Pérdida',
+                        '${_num.format(IndicadoresPlanta.positivo(j.porcentajePerdida))} %',
+                        color: colorPerdida,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),

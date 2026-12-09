@@ -8,6 +8,7 @@ import '../../../data/models/alerta_sistema_modelo.dart';
 import '../../../data/models/registro_fisicoquimico.dart';
 import '../../../domain/alertas/catalogo_parametros_alerta.dart';
 import '../../../domain/catalogos/puntos_control_red.dart';
+import '../../../domain/validators/validador_campos.dart';
 import '../../../domain/validators/validador_rangos.dart';
 import '../../alerts/providers/alertas_provider.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -35,6 +36,7 @@ class _FormularioFisicoquimicoScreenState
 
   // Agua Cruda
   final _crudaCaudalController = TextEditingController();
+  final _horasOperacionController = TextEditingController(text: '24');
   final _crudaPhController = TextEditingController();
   final _crudaTurbidezController = TextEditingController();
   final _crudaColorController = TextEditingController();
@@ -74,6 +76,7 @@ class _FormularioFisicoquimicoScreenState
     _responsableController.dispose();
     _observacionesController.dispose();
     _crudaCaudalController.dispose();
+    _horasOperacionController.dispose();
     _crudaPhController.dispose();
     _crudaTurbidezController.dispose();
     _crudaColorController.dispose();
@@ -143,7 +146,12 @@ class _FormularioFisicoquimicoScreenState
   }
 
   Future<void> _guardar() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Revise los campos marcados en rojo antes de guardar.')),
+      );
+      return;
+    }
 
     final hallazgos = _obtenerHallazgos();
     final evaluaciones = hallazgos.map((h) => h.evaluacion).toList();
@@ -272,6 +280,7 @@ class _FormularioFisicoquimicoScreenState
       fecha: _fecha,
       hora: horaTexto,
       crudaCaudalEntrada: _parse(_crudaCaudalController),
+      horasOperacion: _parse(_horasOperacionController) ?? 24.0,
       crudaPh: _parse(_crudaPhController),
       crudaTurbidez: _parse(_crudaTurbidezController),
       crudaColor: _parse(_crudaColorController),
@@ -325,17 +334,21 @@ class _FormularioFisicoquimicoScreenState
     final phCtrl = TextEditingController(text: p.ph?.toString() ?? '');
     final colCtrl = TextEditingController(text: p.colorAparente?.toString() ?? '');
     final clorCtrl = TextEditingController(text: p.cloroResidual?.toString() ?? '');
+    final formPunto = GlobalKey<FormState>();
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('Medición: ${p.areaNombre}'),
         content: SingleChildScrollView(
-          child: Column(
+          child: Form(
+            key: formPunto,
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextFormField(
                 controller: phCtrl,
+                validator: (v) => ValidadorCampos.ph(v),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(
                   labelText: 'pH (6.5 - 9.0)',
@@ -345,6 +358,7 @@ class _FormularioFisicoquimicoScreenState
               const SizedBox(height: 10),
               TextFormField(
                 controller: turbCtrl,
+                validator: (v) => ValidadorCampos.numero(v),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(
                   labelText: 'Turbidez (0.0 - 2.0)',
@@ -354,6 +368,7 @@ class _FormularioFisicoquimicoScreenState
               const SizedBox(height: 10),
               TextFormField(
                 controller: colCtrl,
+                validator: (v) => ValidadorCampos.numero(v),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(
                   labelText: 'Color Aparente (máx 15)',
@@ -363,6 +378,7 @@ class _FormularioFisicoquimicoScreenState
               const SizedBox(height: 10),
               TextFormField(
                 controller: clorCtrl,
+                validator: (v) => ValidadorCampos.numero(v),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(
                   labelText: 'Cloro residual (0.3 - 2.0)',
@@ -370,6 +386,7 @@ class _FormularioFisicoquimicoScreenState
                 ),
               ),
             ],
+            ),
           ),
         ),
         actions: [
@@ -379,10 +396,11 @@ class _FormularioFisicoquimicoScreenState
           ),
           ElevatedButton(
             onPressed: () {
-              final turb = double.tryParse(turbCtrl.text.replaceAll(',', '.'));
-              final ph = double.tryParse(phCtrl.text.replaceAll(',', '.'));
-              final col = double.tryParse(colCtrl.text.replaceAll(',', '.'));
-              final clor = double.tryParse(clorCtrl.text.replaceAll(',', '.'));
+              if (!formPunto.currentState!.validate()) return;
+              final turb = ValidadorCampos.parsear(turbCtrl.text);
+              final ph = ValidadorCampos.parsear(phCtrl.text);
+              final col = ValidadorCampos.parsear(colCtrl.text);
+              final clor = ValidadorCampos.parsear(clorCtrl.text);
 
               bool fuera = false;
               if (ph != null && (ph < 6.5 || ph > 9.0)) fuera = true;
@@ -594,6 +612,7 @@ class _FormularioFisicoquimicoScreenState
                               children: [
                                 TextFormField(
                                   controller: _crudaPhController,
+                                  validator: (v) => ValidadorCampos.ph(v),
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                   decoration: const InputDecoration(
                                     labelText: 'pH',
@@ -656,6 +675,18 @@ class _FormularioFisicoquimicoScreenState
                             ),
                           ),
                         ],
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        key: const Key('campo_horas_operacion'),
+                        controller: _horasOperacionController,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: const InputDecoration(
+                          labelText: 'Horas de operación',
+                          suffixText: 'h',
+                          helperText: 'Horas que operó la planta con ese caudal (por defecto 24)',
+                        ),
+                        validator: (v) => ValidadorCampos.horasOperacion(v),
                       ),
                       const SizedBox(height: 10),
                       Row(
@@ -731,6 +762,7 @@ class _FormularioFisicoquimicoScreenState
                               children: [
                                 TextFormField(
                                   controller: _filtradaPhController,
+                                  validator: (v) => ValidadorCampos.ph(v),
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                   decoration: const InputDecoration(
                                     labelText: 'pH filtrada',
@@ -810,6 +842,7 @@ class _FormularioFisicoquimicoScreenState
                               children: [
                                 TextFormField(
                                   controller: _cloradaPhController,
+                                  validator: (v) => ValidadorCampos.ph(v),
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                   decoration: const InputDecoration(
                                     labelText: 'pH clorada',
