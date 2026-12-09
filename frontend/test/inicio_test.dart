@@ -178,7 +178,10 @@ void main() {
         'Pendientes de hoy',
         'Calidad del agua tratada',
         'Tendencia de cloro residual',
+        'Tendencias',
         'Caudal de la Quebrada La Seca',
+        'Caudal de entrada a la PTAP',
+        'Eficiencia de la planta',
         'Pérdidas de agua',
         'Alertas activas',
       ]) {

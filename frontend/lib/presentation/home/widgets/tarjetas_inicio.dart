@@ -6,11 +6,14 @@ import 'package:intl/intl.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../data/models/medidores_modelos.dart';
+import '../../../domain/alertas/catalogo_parametros_alerta.dart';
+import '../../../domain/calculations/indicadores_planta.dart';
 import '../../../domain/calculations/resumen_inicio.dart';
 import '../../../domain/validators/validador_rangos.dart';
 
 final _num = NumberFormat('#,##0.0#', 'es_CO');
 final _num2 = NumberFormat('#,##0.00', 'es_CO');
+final _num3 = NumberFormat('#,##0.0##', 'es_CO');
 final _fecha = DateFormat('dd/MM/yyyy');
 
 String _cuando(DateTime fecha, String hora) => '${_fecha.format(fecha)} · $hora';
@@ -320,16 +323,51 @@ class TarjetaTendenciaCloro extends StatelessWidget {
                   style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
                 ),
                 const SizedBox(height: 12),
-                SizedBox(height: 110, child: _grafica(min, max)),
+                SizedBox(
+                  height: 110,
+                  child: GraficaTendenciaBanda(puntos: puntos, minBanda: min, maxBanda: max, unidad: 'mg/L'),
+                ),
               ],
             ),
     );
   }
+}
 
-  Widget _grafica(double min, double max) {
+/// Gráfica de línea con la banda permitida sombreada. La usan la tendencia de cloro y las
+/// tendencias de caudal de la quebrada, turbidez filtrada y pH.
+class GraficaTendenciaBanda extends StatelessWidget {
+  final List<({DateTime momento, double valor})> puntos;
+  final double minBanda;
+  final double maxBanda;
+  final String unidad;
+  final String formatoFecha;
+
+  /// Ajusta el eje Y a los datos cuando la banda es mucho más alta que ellos
+  /// (caudal de la quebrada: 8–24 L/s frente a un rango de 10–140 L/s).
+  final bool ajustarAlDato;
+
+  const GraficaTendenciaBanda({
+    super.key,
+    required this.puntos,
+    required this.minBanda,
+    required this.maxBanda,
+    required this.unidad,
+    this.formatoFecha = 'dd/MM',
+    this.ajustarAlDato = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (puntos.isEmpty) return const SizedBox.shrink();
+    final min = minBanda;
+    final max = maxBanda;
     final valores = puntos.map((p) => p.valor);
     final bajo = math.min(0.0, valores.reduce(math.min));
-    final alto = math.max(max, valores.reduce(math.max)) * 1.15;
+    final alto = ajustarAlDato
+        ? math.max(valores.reduce(math.max), min) * 1.25
+        : math.max(max, valores.reduce(math.max)) * 1.15;
+    final paso = math.max(1, (puntos.length / 6).ceil());
+    final sufijo = unidad.isEmpty ? '' : ' $unidad';
     bool fuera(double v) => v < min || v > max;
     return LineChart(
       LineChartData(
@@ -337,11 +375,12 @@ class TarjetaTendenciaCloro extends StatelessWidget {
         maxX: math.max(1, puntos.length - 1).toDouble(),
         minY: bajo,
         maxY: alto,
+        clipData: ajustarAlDato ? const FlClipData.all() : const FlClipData.none(),
         gridData: const FlGridData(show: false),
         borderData: FlBorderData(show: false),
         rangeAnnotations: RangeAnnotations(
           horizontalRangeAnnotations: [
-            HorizontalRangeAnnotation(y1: min, y2: max, color: AppColors.exito.withAlpha(30)),
+            HorizontalRangeAnnotation(y1: min, y2: math.min(max, alto), color: AppColors.exito.withAlpha(30)),
           ],
         ),
         titlesData: FlTitlesData(
@@ -363,9 +402,9 @@ class TarjetaTendenciaCloro extends StatelessWidget {
               reservedSize: 18,
               getTitlesWidget: (v, meta) {
                 final i = v.toInt();
-                if (i < 0 || i >= puntos.length || v != i.toDouble()) return const SizedBox.shrink();
+                if (i < 0 || i >= puntos.length || v != i.toDouble() || i % paso != 0) return const SizedBox.shrink();
                 return Text(
-                  DateFormat('dd/MM').format(puntos[i].momento),
+                  DateFormat(formatoFecha).format(puntos[i].momento),
                   style: TextStyle(fontSize: 9, color: AppColors.textoSecundario),
                 );
               },
@@ -378,7 +417,7 @@ class TarjetaTendenciaCloro extends StatelessWidget {
             getTooltipItems: (spots) => [
               for (final s in spots)
                 LineTooltipItem(
-                  '${DateFormat('dd/MM HH:mm').format(puntos[s.x.toInt()].momento)}\n${_num.format(s.y)} mg/L',
+                  '${DateFormat('dd/MM/yy HH:mm').format(puntos[s.x.toInt()].momento)}\n${_num.format(s.y)}$sufijo',
                   const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
                 ),
             ],
@@ -406,6 +445,117 @@ class TarjetaTendenciaCloro extends StatelessWidget {
 }
 
 // -----------------------------------------------------------------------------
+// 3b. Tendencias: caudal de la quebrada, turbidez filtrada y pH
+// -----------------------------------------------------------------------------
+enum SerieTendencia { caudalQuebrada, turbidezFiltrada, ph }
+
+class TarjetaTendencias extends StatefulWidget {
+  final List<({DateTime momento, double valor})> caudalQuebrada;
+  final List<({DateTime momento, double valor})> turbidezFiltrada;
+  final List<({DateTime momento, double valor})> ph;
+
+  const TarjetaTendencias({
+    super.key,
+    required this.caudalQuebrada,
+    required this.turbidezFiltrada,
+    required this.ph,
+  });
+
+  @override
+  State<TarjetaTendencias> createState() => _TarjetaTendenciasState();
+}
+
+class _TarjetaTendenciasState extends State<TarjetaTendencias> {
+  SerieTendencia _serie = SerieTendencia.caudalQuebrada;
+
+  static const _nombres = {
+    SerieTendencia.caudalQuebrada: 'Caudal quebrada',
+    SerieTendencia.turbidezFiltrada: 'Turbidez filtrada',
+    SerieTendencia.ph: 'pH',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final (puntos, min, max, unidad, descripcion, formato, ajustar) = switch (_serie) {
+      SerieTendencia.caudalQuebrada => (
+          widget.caudalQuebrada,
+          CatalogoParametrosAlerta.caudalFuenteMinLS,
+          CatalogoParametrosAlerta.caudalFuenteMaxLS,
+          'L/s',
+          'Historial de ${widget.caudalQuebrada.length} aforos',
+          'MM/yy',
+          true,
+        ),
+      SerieTendencia.turbidezFiltrada => (
+          widget.turbidezFiltrada,
+          0.0,
+          ValidadorRangos.turbidezTratadaMax,
+          'NTU',
+          'Últimos ${widget.turbidezFiltrada.length} registros DO-F-070 · agua filtrada',
+          'dd/MM',
+          false,
+        ),
+      SerieTendencia.ph => (
+          widget.ph,
+          ValidadorRangos.phTratadaMin,
+          ValidadorRangos.phTratadaMax,
+          '',
+          'Últimos ${widget.ph.length} registros DO-F-070 · agua tratada',
+          'dd/MM',
+          false,
+        ),
+    };
+    final sufijo = unidad.isEmpty ? '' : ' $unidad';
+    return TarjetaInicio(
+      key: const Key('tarjeta_tendencias'),
+      titulo: 'Tendencias',
+      icono: Icons.insights_rounded,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final s in SerieTendencia.values)
+                ChoiceChip(
+                  key: Key('serie_${s.name}'),
+                  label: Text(_nombres[s]!, style: const TextStyle(fontSize: 11)),
+                  selected: _serie == s,
+                  visualDensity: VisualDensity.compact,
+                  onSelected: (_) => setState(() => _serie = s),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (puntos.isEmpty)
+            const EstadoVacioInicio(texto: 'Aún no hay datos para esta tendencia')
+          else ...[
+            Text(
+              '$descripcion · banda permitida ${_num.format(min)}–${_num.format(max)}$sufijo',
+              style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 120,
+              child: GraficaTendenciaBanda(
+                key: ValueKey(_serie),
+                puntos: puntos,
+                minBanda: min,
+                maxBanda: max,
+                unidad: unidad,
+                formatoFecha: formato,
+                ajustarAlDato: ajustar,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
 // 4. Caudal de la Quebrada La Seca
 // -----------------------------------------------------------------------------
 class TarjetaCaudalQuebrada extends StatelessWidget {
@@ -418,11 +568,17 @@ class TarjetaCaudalQuebrada extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = caudal;
+    final estado = c == null ? null : IndicadoresPlanta.estadoCaudalQuebrada(c.ultimo.caudalLS);
     return TarjetaInicio(
       titulo: 'Caudal de la Quebrada La Seca',
       icono: Icons.waves_rounded,
-      colorIcono: AppColors.turquesa,
+      colorIcono: estado == EstadoRangoCaudal.bajoRango ? AppColors.advertencia : AppColors.turquesa,
       alPulsar: c == null ? null : alVerDetalle,
+      accion: switch (estado) {
+        EstadoRangoCaudal.bajoRango => _Chip('Bajo rango', AppColors.advertencia, AppColors.advertenciaFondo),
+        EstadoRangoCaudal.sobreRango => _Chip('Sobre rango', AppColors.advertencia, AppColors.advertenciaFondo),
+        _ => null,
+      },
       child: c == null
           ? EstadoVacioInicio(alRegistrar: alRegistrar)
           : Column(
@@ -434,7 +590,11 @@ class TarjetaCaudalQuebrada extends StatelessWidget {
                   children: [
                     Text(
                       _num2.format(c.ultimo.caudalLS),
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                        color: estado == EstadoRangoCaudal.enRango ? AppColors.textoPrincipal : AppColors.advertencia,
+                      ),
                     ),
                     Text(' L/s', style: TextStyle(fontSize: 12, color: AppColors.textoSecundario)),
                     const SizedBox(width: 12),
@@ -476,6 +636,166 @@ class _Variacion extends StatelessWidget {
 }
 
 // -----------------------------------------------------------------------------
+// 4b. Caudal de entrada a la PTAP
+// -----------------------------------------------------------------------------
+class TarjetaCaudalEntrada extends StatelessWidget {
+  final ResumenCaudalEntrada? resumen;
+
+  /// Caudal de la quebrada (último aforo) para el % captado; null si no hay aforos.
+  final double? caudalQuebradaLS;
+  final VoidCallback? alRegistrar;
+  final VoidCallback? alVerDetalle;
+
+  const TarjetaCaudalEntrada({
+    super.key,
+    required this.resumen,
+    required this.caudalQuebradaLS,
+    this.alRegistrar,
+    this.alVerDetalle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final r = resumen;
+    return TarjetaInicio(
+      key: const Key('tarjeta_caudal_entrada'),
+      titulo: 'Caudal de entrada a la PTAP',
+      icono: Icons.input_rounded,
+      alPulsar: r == null ? null : alVerDetalle,
+      child: r == null
+          ? EstadoVacioInicio(alRegistrar: alRegistrar, texto: 'Aún no hay caudal de entrada en el DO-F-070')
+          : _contenido(r),
+    );
+  }
+
+  Widget _contenido(ResumenCaudalEntrada r) {
+    final pct = IndicadoresPlanta.porcentajeCaptado(caudalEntradaLS: r.ultimoLS, caudalQuebradaLS: caudalQuebradaLS);
+    final captado = IndicadoresPlanta.volumenCaptadoM3(caudalLS: r.ultimoLS, horas: r.horasOperacion);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(
+              _num3.format(r.ultimoLS),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
+            ),
+            Text(' L/s', style: TextStyle(fontSize: 12, color: AppColors.textoSecundario)),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                '≈ ${_num.format(captado)} m³ en ${_num.format(r.horasOperacion)} h',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.azulMarino),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(child: _Dato('Promedio', '${_num3.format(r.promedioLS)} L/s')),
+            Expanded(child: _Dato('Mínimo', '${_num3.format(r.minimoLS)} L/s')),
+            Expanded(child: _Dato('Máximo', '${_num3.format(r.maximoLS)} L/s')),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '% de la quebrada que se capta',
+                style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+              ),
+            ),
+            Text(
+              pct == null ? 'N/D' : '${_num.format(pct)} %',
+              key: const Key('porcentaje_captado'),
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textoPrincipal),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: pct == null ? 0 : (pct / 100).clamp(0.0, 1.0),
+            minHeight: 8,
+            backgroundColor: AppColors.azulClaro,
+            valueColor: AlwaysStoppedAnimation(AppColors.azulPrimario),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          'DO-F-070 · ${_cuando(r.ultimoRegistro.fecha, r.ultimoRegistro.hora)} · ${r.cantidad} registros'
+          '${caudalQuebradaLS == null ? ' · sin aforo de la quebrada' : ' · quebrada ${_num2.format(caudalQuebradaLS)} L/s'}',
+          style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+        ),
+      ],
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 4c. Eficiencia de la planta
+// -----------------------------------------------------------------------------
+class TarjetaEficienciaPlanta extends StatelessWidget {
+  final EficienciaPlanta? eficiencia;
+  final VoidCallback? alRegistrar;
+  final VoidCallback? alVerDetalle;
+
+  const TarjetaEficienciaPlanta({super.key, required this.eficiencia, this.alRegistrar, this.alVerDetalle});
+
+  @override
+  Widget build(BuildContext context) {
+    final e = eficiencia;
+    return TarjetaInicio(
+      key: const Key('tarjeta_eficiencia'),
+      titulo: 'Eficiencia de la planta',
+      icono: Icons.filter_alt_outlined,
+      colorIcono: AppColors.turquesa,
+      alPulsar: e == null ? null : alVerDetalle,
+      child: e == null
+          ? EstadoVacioInicio(alRegistrar: alRegistrar)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: _Dato(
+                        'Remoción de turbidez',
+                        e.remocionTurbidezPct == null ? 'N/D' : '${_num.format(e.remocionTurbidezPct!)} %',
+                      ),
+                    ),
+                    Expanded(
+                      child: _Dato(
+                        'Dosis de coagulante',
+                        e.dosisCoagulanteMgL == null ? '—' : '${_num3.format(e.dosisCoagulanteMgL!)} mg/L',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Turbidez cruda ${e.turbidezCruda == null ? '—' : '${_num.format(e.turbidezCruda!)} NTU'}'
+                  ' → filtrada ${e.turbidezFiltrada == null ? '—' : '${_num.format(e.turbidezFiltrada!)} NTU'}',
+                  style: TextStyle(fontSize: 12, color: AppColors.textoPrincipal),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'DO-F-070 · ${_cuando(e.registro.fecha, e.registro.hora)}'
+                  '${e.dosisCoagulanteMgL == null && (e.registro.crudaDosisCoagulante ?? '').trim().isNotEmpty ? ' · dosis anotada como "${e.registro.crudaDosisCoagulante!.trim()}"' : ''}',
+                  style: TextStyle(fontSize: 11, color: AppColors.textoSecundario),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
 // 5. Pérdidas de agua
 // -----------------------------------------------------------------------------
 class TarjetaPerdidasAgua extends StatelessWidget {
@@ -504,8 +824,20 @@ class TarjetaPerdidasAgua extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(child: _Dato('Macromedidor', '${_num2.format(j.consumoMacromedidor)} m³')),
-                    Expanded(child: _Dato('No registrada', '${_num2.format(j.aguaNoRegistrada)} m³', color: colorPerdida)),
-                    Expanded(child: _Dato('Pérdida', '${_num.format(j.porcentajePerdida)} %', color: colorPerdida)),
+                    Expanded(
+                      child: _Dato(
+                        'No registrada',
+                        '${_num2.format(IndicadoresPlanta.positivo(j.aguaNoRegistrada))} m³',
+                        color: colorPerdida,
+                      ),
+                    ),
+                    Expanded(
+                      child: _Dato(
+                        'Pérdida',
+                        '${_num.format(IndicadoresPlanta.positivo(j.porcentajePerdida))} %',
+                        color: colorPerdida,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),

@@ -22,6 +22,8 @@ En **SQL Editor → New query**, pegue y ejecute (**Run**) cada archivo de `data
 6. `migracion_2026_12_seguridad_rls.sql` (solo el administrador cambia roles y cada registro
    queda a nombre de quien lo guarda)
 7. `migracion_2026_12_rango_caudal_entrada.sql` (caudal de entrada real: 0,015–1,4 L/s)
+8. `migracion_2026_12_horas_operacion.sql` (horas de operación del caudal de entrada; correrla
+   **antes** de instalar la versión de la app con los indicadores nuevos)
 
 Cada uno debe terminar en **Success**.
 

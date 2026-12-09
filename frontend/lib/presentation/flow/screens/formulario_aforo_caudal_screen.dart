@@ -8,6 +8,7 @@ import '../../../data/models/aforo_caudal_modelo.dart';
 import '../../../data/models/alerta_sistema_modelo.dart';
 import '../../../domain/alertas/catalogo_parametros_alerta.dart';
 import '../../../domain/calculations/calculos_caudal.dart';
+import '../../../domain/validators/validador_campos.dart';
 import '../../alerts/providers/alertas_provider.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../providers/caudal_provider.dart';
@@ -412,7 +413,7 @@ class _FormularioAforoCaudalScreenState
                           labelText: 'Ancho del cauce',
                           suffixText: 'metros (m)',
                         ),
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Requerido' : null,
+                        validator: (v) => ValidadorCampos.numero(v, requerido: true),
                         onChanged: (_) => setState(() {}),
                       ),
                       const SizedBox(height: 12),
@@ -426,6 +427,7 @@ class _FormularioAforoCaudalScreenState
                           Expanded(
                             child: TextFormField(
                               controller: _p1Controller,
+                              validator: (v) => ValidadorCampos.numero(v),
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               decoration: const InputDecoration(labelText: 'Prof. 1 (m)'),
                               onChanged: (_) => setState(() {}),
@@ -435,6 +437,7 @@ class _FormularioAforoCaudalScreenState
                           Expanded(
                             child: TextFormField(
                               controller: _p2Controller,
+                              validator: (v) => ValidadorCampos.numero(v),
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               decoration: const InputDecoration(labelText: 'Prof. 2 (m)'),
                               onChanged: (_) => setState(() {}),
@@ -448,6 +451,7 @@ class _FormularioAforoCaudalScreenState
                           Expanded(
                             child: TextFormField(
                               controller: _p3Controller,
+                              validator: (v) => ValidadorCampos.numero(v),
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               decoration: const InputDecoration(labelText: 'Prof. 3 (m)'),
                               onChanged: (_) => setState(() {}),
@@ -457,6 +461,7 @@ class _FormularioAforoCaudalScreenState
                           Expanded(
                             child: TextFormField(
                               controller: _p4Controller,
+                              validator: (v) => ValidadorCampos.numero(v),
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               decoration: const InputDecoration(labelText: 'Prof. 4 (m)'),
                               onChanged: (_) => setState(() {}),
@@ -499,7 +504,7 @@ class _FormularioAforoCaudalScreenState
                           labelText: 'Distancia recorrida por el flotador',
                           suffixText: 'metros (m)',
                         ),
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Requerido' : null,
+                        validator: (v) => ValidadorCampos.numero(v, requerido: true),
                         onChanged: (_) => setState(() {}),
                       ),
                       const SizedBox(height: 12),
@@ -513,6 +518,7 @@ class _FormularioAforoCaudalScreenState
                           Expanded(
                             child: TextFormField(
                               controller: _t1Controller,
+                              validator: (v) => ValidadorCampos.numero(v),
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               decoration: const InputDecoration(labelText: 'Tiempo 1 (s)'),
                               onChanged: (_) => setState(() {}),
@@ -522,6 +528,7 @@ class _FormularioAforoCaudalScreenState
                           Expanded(
                             child: TextFormField(
                               controller: _t2Controller,
+                              validator: (v) => ValidadorCampos.numero(v),
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               decoration: const InputDecoration(labelText: 'Tiempo 2 (s)'),
                               onChanged: (_) => setState(() {}),
@@ -535,6 +542,7 @@ class _FormularioAforoCaudalScreenState
                           Expanded(
                             child: TextFormField(
                               controller: _t3Controller,
+                              validator: (v) => ValidadorCampos.numero(v),
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               decoration: const InputDecoration(labelText: 'Tiempo 3 (s)'),
                               onChanged: (_) => setState(() {}),
@@ -544,6 +552,7 @@ class _FormularioAforoCaudalScreenState
                           Expanded(
                             child: TextFormField(
                               controller: _t4Controller,
+                              validator: (v) => ValidadorCampos.numero(v),
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               decoration: const InputDecoration(labelText: 'Tiempo 4 (s)'),
                               onChanged: (_) => setState(() {}),

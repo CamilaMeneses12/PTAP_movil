@@ -94,6 +94,7 @@ class RegistroFisicoquimico {
 
   // Agua Cruda
   final double? crudaCaudalEntrada; // L/S
+  final double horasOperacion;      // horas que operó la planta con ese caudal (defecto 24)
   final double? crudaPh;            // 5.0 - 9.0
   final double? crudaTurbidez;      // Máx 10 UJT
   final double? crudaColor;         // Máx 20 UPC
@@ -128,6 +129,7 @@ class RegistroFisicoquimico {
     this.centroFormacion = 'Centro de los Recursos Naturales Renovables La Salada',
     this.sede = 'Sede Principal',
     this.crudaCaudalEntrada,
+    this.horasOperacion = 24.0,
     this.crudaPh,
     this.crudaTurbidez,
     this.crudaColor,
@@ -156,6 +158,7 @@ class RegistroFisicoquimico {
       'centro_formacion': centroFormacion,
       'sede': sede,
       'cruda_caudal_entrada': crudaCaudalEntrada,
+      'horas_operacion': horasOperacion,
       'cruda_ph': crudaPh,
       'cruda_turbidez': crudaTurbidez,
       'cruda_color': crudaColor,
@@ -192,6 +195,7 @@ class RegistroFisicoquimico {
       centroFormacion: map['centro_formacion'] as String? ?? 'Centro de los Recursos Naturales Renovables La Salada',
       sede: map['sede'] as String? ?? 'Sede Principal',
       crudaCaudalEntrada: (map['cruda_caudal_entrada'] as num?)?.toDouble(),
+      horasOperacion: (map['horas_operacion'] as num?)?.toDouble() ?? 24.0,
       crudaPh: (map['cruda_ph'] as num?)?.toDouble(),
       crudaTurbidez: (map['cruda_turbidez'] as num?)?.toDouble(),
       crudaColor: (map['cruda_color'] as num?)?.toDouble(),

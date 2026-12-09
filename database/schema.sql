@@ -89,6 +89,7 @@ create table if not exists public.registros_fisicoquimicos (
     
     -- Agua Cruda
     cruda_caudal_entrada numeric(10,3), -- L/s (0,015 a 1,4; promedio tratado 0,77)
+    horas_operacion numeric(4,2) not null default 24 check (horas_operacion > 0 and horas_operacion <= 24), -- horas con ese caudal
     cruda_ph numeric(4,2),              -- 5.0 - 9.0
     cruda_turbidez numeric(10,2),        -- máx 10 UJT
     cruda_color numeric(10,2),           -- máx 20 UPC
