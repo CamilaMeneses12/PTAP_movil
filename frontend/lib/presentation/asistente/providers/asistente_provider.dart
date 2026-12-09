@@ -5,12 +5,21 @@ import '../../../data/models/umbral_alerta_modelo.dart';
 import '../../../data/models/usuario_perfil.dart';
 import '../../../data/services/groq_service.dart';
 import '../../../domain/asistente/asistente_logica.dart';
+import '../../../domain/rac/auditoria_rac.dart';
+import '../../../domain/rac/validador_salida_ia.dart';
 
 class MensajeAsistente {
   final bool esUsuario;
   String texto;
   bool escribiendo;
   bool error;
+
+  /// Respuesta original del modelo (JSON validado). Es lo que se reenvía como historial,
+  /// para que el modelo siga viendo el formato obligatorio.
+  String? contenidoModelo;
+
+  /// Resultado del validador del RAC para las respuestas del asistente.
+  ValidacionSalidaIa? validacion;
 
   MensajeAsistente({required this.esUsuario, this.texto = '', this.escribiendo = false, this.error = false});
 }
@@ -22,6 +31,7 @@ class AsistenteProvider extends ChangeNotifier {
 
   final GroqService _api;
   final AlmacenClave _almacen;
+  final ValidadorSalidaIa _validador = ValidadorSalidaIa();
 
   AsistenteProvider({GroqService? api, AlmacenClave? almacen})
       : _api = api ?? GroqService(),
@@ -107,17 +117,38 @@ class AsistenteProvider extends ChangeNotifier {
       }
       if (perfil == null) throw const GroqException('Inicie sesión en la app para usar el asistente.');
 
+      final sistema = AsistenteLogica.promptSistema(perfil: perfil, items: registros, umbrales: umbrales);
       final conversacion = [
-        MensajeChat('system', AsistenteLogica.promptSistema(perfil: perfil, items: registros, umbrales: umbrales)),
+        MensajeChat('system', sistema),
         for (final m in anteriores.skip(anteriores.length > memoria ? anteriores.length - memoria : 0))
-          MensajeChat(m.esUsuario ? 'user' : 'assistant', m.texto),
+          MensajeChat(m.esUsuario ? 'user' : 'assistant', m.contenidoModelo ?? m.texto),
         MensajeChat('user', pregunta),
       ];
-      await _volcar(_api.conversar(clave, conversacion), respuesta);
-      if (respuesta.texto.trim().isEmpty) {
+      // La respuesta se junta completa y NO se muestra mientras llega: primero la valida el
+      // software contra el esquema y el RAC (la seguridad no depende solo del prompt).
+      final cruda = await _api.conversar(clave, conversacion).join();
+      if (cruda.trim().isEmpty) {
         respuesta
           ..texto = 'Groq no devolvió respuesta. Intente de nuevo.'
           ..error = true;
+      } else {
+        final v = _validador.validar(cruda, contextoAutorizado: sistema, pregunta: pregunta, configurados: umbrales);
+        respuesta
+          ..validacion = v
+          ..texto = v.textoParaMostrar
+          ..error = !v.valida
+          ..contenidoModelo = v.valida ? cruda.trim() : null;
+        final j = v.json;
+        await AuditoriaRac.registrar(
+          idEvaluacion: j?['id_evaluacion'] is String ? j!['id_evaluacion'] as String : 'sin-id',
+          origen: 'ia',
+          estadoEvaluacion: j?['estado_evaluacion'] is String ? j!['estado_evaluacion'] as String : 'NO_JSON',
+          resultado: j?['resultado'] is String ? j!['resultado'] as String : null,
+          estadoValidacion: v.estadoValidacion,
+          parametros: j?['parametros_utilizados'] is List ? (j!['parametros_utilizados'] as List).whereType<String>().toList() : const [],
+          formulas: j?['formulas_utilizadas'] is List ? (j!['formulas_utilizadas'] as List).whereType<String>().toList() : const [],
+          motivosRechazo: v.motivos,
+        );
       }
     } on GroqException catch (e) {
       respuesta
@@ -131,18 +162,6 @@ class AsistenteProvider extends ChangeNotifier {
       respuesta.escribiendo = false;
       enviando = false;
       notifyListeners();
-    }
-  }
-
-  Future<void> _volcar(Stream<String> partes, MensajeAsistente destino) async {
-    var ultimo = DateTime.now();
-    await for (final parte in partes) {
-      destino.texto += parte;
-      // Refresca la pantalla como máximo cada 60 ms mientras el modelo escribe.
-      if (DateTime.now().difference(ultimo).inMilliseconds > 60) {
-        ultimo = DateTime.now();
-        notifyListeners();
-      }
     }
   }
 }
