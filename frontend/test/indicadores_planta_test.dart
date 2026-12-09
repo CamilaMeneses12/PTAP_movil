@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:planta_agua/data/models/medidores_modelos.dart';
 import 'package:planta_agua/data/models/registro_fisicoquimico.dart';
 import 'package:planta_agua/domain/calculations/indicadores_planta.dart';
 import 'package:planta_agua/domain/validators/validador_campos.dart';
@@ -26,6 +27,16 @@ RegistroFisicoquimico _registro(
       responsableNombre: 'Operario',
       createdBy: 'operario',
       createdAt: fecha,
+    );
+
+LecturaMedidor _lectura(String nombre, double anterior, double actual, {String tipo = 'micromedidor'}) =>
+    LecturaMedidor(
+      medidorId: nombre.hashCode,
+      medidorNombre: nombre,
+      tipoMedidor: tipo,
+      lecturaActual: actual,
+      lecturaAnterior: anterior,
+      consumo: (actual - anterior).abs(),
     );
 
 void main() {
@@ -123,6 +134,69 @@ void main() {
       expect(ValidadorCampos.horasOperacion('24'), isNull);
       expect(ValidadorCampos.horasOperacion('25'), isNotNull);
       expect(ValidadorCampos.horasOperacion('0'), isNotNull);
+    });
+  });
+
+  group('Bloque B · Balance de agua', () {
+    test('captado 66,5 m³ y macro 16 m³ → pérdida de planta ≈ 50,5 m³ (≈ 76 %)', () {
+      final b = IndicadoresPlanta.balanceAgua(caudalEntradaLS: 0.77, macroM3: 16, microsM3: 12);
+      expect(b.captadoM3, closeTo(66.5, 0.05));
+      expect(b.perdidaPlantaM3, closeTo(50.5, 0.05));
+      expect(b.perdidaPlantaPct, closeTo(76, 0.5));
+      expect(b.perdidaRedM3, closeTo(4, 1e-9));
+      expect(b.perdidaRedPct, closeTo(25, 1e-9));
+    });
+
+    test('pérdidas siempre en positivo (micros mayores que el macro)', () {
+      final b = IndicadoresPlanta.balanceAgua(caudalEntradaLS: 0.1, macroM3: 16.03, microsM3: 18.1621);
+      expect(b.perdidaRedM3, closeTo(2.1321, 1e-9));
+      expect(b.perdidaRedPct, closeTo(13.3, 0.05));
+      expect(b.perdidaPlantaM3! >= 0, isTrue);
+    });
+
+    test('sin caudal de entrada o con macro 0 no falla', () {
+      final b = IndicadoresPlanta.balanceAgua(caudalEntradaLS: null, macroM3: 0, microsM3: 0);
+      expect(b.captadoM3, isNull);
+      expect(b.perdidaPlantaM3, isNull);
+      expect(b.perdidaPlantaPct, isNull);
+      expect(b.perdidaRedPct, isNull);
+    });
+
+    test('usa el DO-F-070 del día de la jornada o el anterior más reciente', () {
+      final registros = [
+        _registro(DateTime(2026, 11, 1), caudal: 0.5),
+        _registro(DateTime(2026, 11, 3), caudal: 0.8),
+        _registro(DateTime(2026, 11, 9), caudal: 1.0),
+        _registro(DateTime(2026, 11, 4)), // sin caudal
+      ];
+      expect(IndicadoresPlanta.registroCaudalParaFecha(registros, DateTime(2026, 11, 3))!.crudaCaudalEntrada, 0.8);
+      expect(IndicadoresPlanta.registroCaudalParaFecha(registros, DateTime(2026, 11, 5))!.crudaCaudalEntrada, 0.8);
+      expect(IndicadoresPlanta.registroCaudalParaFecha(registros, DateTime(2026, 10, 1)), isNull);
+    });
+  });
+
+  group('Bloque B · Consumo por área', () {
+    test('participación y ranking de mayor a menor; descarta lecturas menores que la anterior', () {
+      final c = IndicadoresPlanta.consumoPorArea([
+        _lectura('MACRO MEDIDOR', 100, 116, tipo: 'macromedidor'),
+        _lectura('ENCC', 10, 13),
+        _lectura('SENNOVA', 5, 6),
+        _lectura('CAFETERIA', 20, 26),
+        _lectura('PECUARIA', 50, 40), // menor que la anterior
+        _lectura('GASTRONOMIA', 7, 0), // sin lectura
+      ]);
+      expect(c.ranking.map((a) => a.nombre), ['CAFETERIA', 'ENCC', 'SENNOVA']);
+      expect(c.totalM3, closeTo(10, 1e-9));
+      expect(c.ranking.first.participacionPct, closeTo(60, 1e-9));
+      expect(c.ranking.fold<double>(0, (s, a) => s + a.participacionPct), closeTo(100, 1e-9));
+      expect(c.descartadas.map((a) => a.nombre), ['PECUARIA', 'GASTRONOMIA']);
+      expect(c.descartadas.first.motivo, IndicadoresPlanta.motivoLecturaMenor);
+    });
+
+    test('sin lecturas: ranking vacío y total 0', () {
+      final c = IndicadoresPlanta.consumoPorArea([]);
+      expect(c.ranking, isEmpty);
+      expect(c.totalM3, 0);
     });
   });
 }

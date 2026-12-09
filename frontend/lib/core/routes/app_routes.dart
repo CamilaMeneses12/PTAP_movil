@@ -21,6 +21,7 @@ import '../../presentation/flow/screens/monitoreo_screen.dart';
 import '../../presentation/help/screens/ayuda_screen.dart';
 import '../../presentation/help/screens/normatividad_screen.dart';
 import '../../presentation/history/screens/historial_screen.dart';
+import '../../presentation/home/screens/balance_agua_screen.dart';
 import '../../presentation/home/screens/home_screen.dart';
 import '../../presentation/meters/screens/detalle_jornada_medidores_screen.dart';
 import '../../presentation/meters/screens/formulario_jornada_medidores_screen.dart';
@@ -70,6 +71,7 @@ class AppRoutes {
   static const String medidores = '/medidores';
   static const String medidoresNuevo = '/medidores/nuevo';
   static const String medidoresDetalle = '/medidores/detalle';
+  static const String balanceAgua = '/medidores/balance';
 
   // Caudal Quebrada La Seca
   static const String caudal = '/caudal';
@@ -267,6 +269,14 @@ class AppRoutes {
           builder: (context, state) {
             final jornada = state.extra as JornadaMedidores;
             return DetalleJornadaMedidoresScreen(jornada: jornada);
+          },
+        ),
+        GoRoute(
+          path: balanceAgua,
+          name: 'balanceAgua',
+          builder: (context, state) {
+            final jornada = state.extra as JornadaMedidores;
+            return BalanceAguaScreen(jornada: jornada);
           },
         ),
         GoRoute(

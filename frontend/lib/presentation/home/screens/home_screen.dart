@@ -254,7 +254,7 @@ class HomeScreen extends StatelessWidget {
               TarjetaPerdidasAgua(
                 jornada: jornada,
                 alRegistrar: puedeEditar ? () => context.push(AppRoutes.medidoresNuevo) : null,
-                alVerDetalle: jornada == null ? null : () => context.push(AppRoutes.medidoresDetalle, extra: jornada),
+                alVerDetalle: jornada == null ? null : () => context.push(AppRoutes.balanceAgua, extra: jornada),
               ),
               TarjetaAlertasActivas(resumen: resumenAlertas, alPulsar: () => context.push(AppRoutes.alertas)),
 

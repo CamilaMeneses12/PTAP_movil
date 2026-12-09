@@ -1,3 +1,4 @@
+import '../../data/models/medidores_modelos.dart';
 import '../../data/models/registro_fisicoquimico.dart';
 import '../alertas/catalogo_parametros_alerta.dart';
 import '../validators/validador_rangos.dart';
@@ -26,6 +27,65 @@ class ResumenCaudalEntrada {
     required this.maximoLS,
     required this.cantidad,
   });
+}
+
+/// Balance de agua de una jornada: captado → macromedidor → suma de micromedidores.
+/// Todas las pérdidas se expresan en positivo.
+class BalanceAgua {
+  /// Caudal de entrada usado para lo captado (L/s); null si no hay DO-F-070 con caudal.
+  final double? caudalEntradaLS;
+  final double horasOperacion;
+  final double macroM3;
+  final double microsM3;
+
+  const BalanceAgua({
+    required this.caudalEntradaLS,
+    required this.horasOperacion,
+    required this.macroM3,
+    required this.microsM3,
+  });
+
+  /// Captado (m³) = caudal de entrada (L/s) × horas de operación × 3,6.
+  double? get captadoM3 => caudalEntradaLS == null
+      ? null
+      : IndicadoresPlanta.volumenCaptadoM3(caudalLS: caudalEntradaLS!, horas: horasOperacion);
+
+  /// Pérdida de planta = captado − macromedidor.
+  double? get perdidaPlantaM3 => captadoM3 == null ? null : (captadoM3! - macroM3).abs();
+
+  double? get perdidaPlantaPct {
+    final c = captadoM3;
+    return c == null || c <= 0 ? null : perdidaPlantaM3! / c * 100;
+  }
+
+  /// Pérdida de red = macromedidor − suma de micromedidores.
+  double get perdidaRedM3 => (macroM3 - microsM3).abs();
+
+  double? get perdidaRedPct => macroM3 <= 0 ? null : perdidaRedM3 / macroM3 * 100;
+}
+
+/// Consumo de un micromedidor (área) en la jornada.
+class ConsumoArea {
+  final String nombre;
+  final double consumoM3;
+  final double participacionPct;
+
+  /// Motivo por el que no entra al cálculo (lectura menor que la anterior o sin lectura).
+  final String? motivo;
+
+  const ConsumoArea({required this.nombre, required this.consumoM3, this.participacionPct = 0, this.motivo});
+
+  bool get descartada => motivo != null;
+}
+
+/// Participación de cada área en el consumo y ranking de mayor a menor.
+class ConsumoPorArea {
+  final List<ConsumoArea> ranking;
+  final List<ConsumoArea> descartadas;
+
+  const ConsumoPorArea({required this.ranking, required this.descartadas});
+
+  double get totalM3 => ranking.fold(0.0, (s, a) => s + a.consumoM3);
 }
 
 /// Indicadores del dashboard calculados con los registros del operario.
@@ -96,5 +156,58 @@ class IndicadoresPlanta {
       maximoLS: valores.reduce((a, b) => a > b ? a : b),
       cantidad: valores.length,
     );
+  }
+
+  /// Motivo para una lectura menor que la anterior.
+  static const String motivoLecturaMenor = 'lectura menor que la anterior: posible error o cambio de medidor';
+
+  /// Consumo por área de los micromedidores de una jornada. Consumo = lectura actual − anterior.
+  /// Una lectura menor que la anterior se marca y no entra al cálculo, igual que una sin lectura.
+  static ConsumoPorArea consumoPorArea(List<LecturaMedidor> lecturas) {
+    final validas = <({String nombre, double consumo})>[];
+    final descartadas = <ConsumoArea>[];
+    for (final l in lecturas.where((l) => l.tipoMedidor != 'macromedidor')) {
+      if (l.lecturaActual <= 0) {
+        descartadas.add(ConsumoArea(nombre: l.medidorNombre, consumoM3: 0, motivo: 'sin lectura'));
+      } else if (l.lecturaActual < l.lecturaAnterior) {
+        descartadas.add(ConsumoArea(nombre: l.medidorNombre, consumoM3: 0, motivo: motivoLecturaMenor));
+      } else {
+        validas.add((nombre: l.medidorNombre, consumo: l.lecturaActual - l.lecturaAnterior));
+      }
+    }
+    final total = validas.fold<double>(0, (s, v) => s + v.consumo);
+    final ranking = [
+      for (final v in validas)
+        ConsumoArea(nombre: v.nombre, consumoM3: v.consumo, participacionPct: total > 0 ? v.consumo / total * 100 : 0),
+    ]..sort((a, b) => b.consumoM3.compareTo(a.consumoM3));
+    return ConsumoPorArea(ranking: ranking, descartadas: descartadas);
+  }
+
+  /// Balance de agua de una jornada.
+  static BalanceAgua balanceAgua({
+    required double? caudalEntradaLS,
+    double horasOperacion = horasOperacionPorDefecto,
+    required double macroM3,
+    required double microsM3,
+  }) =>
+      BalanceAgua(
+        caudalEntradaLS: caudalEntradaLS != null && caudalEntradaLS > 0 ? caudalEntradaLS : null,
+        horasOperacion: horasOperacion,
+        macroM3: macroM3.abs(),
+        microsM3: microsM3.abs(),
+      );
+
+  /// DO-F-070 con caudal de entrada para el balance de una jornada: el del mismo día; si no hay,
+  /// el más reciente anterior a esa fecha. Null si no hay ninguno.
+  static RegistroFisicoquimico? registroCaudalParaFecha(List<RegistroFisicoquimico> registros, DateTime fecha) {
+    final dia = DateTime(fecha.year, fecha.month, fecha.day);
+    final candidatos = [
+      for (final r in registros)
+        if (r.crudaCaudalEntrada != null &&
+            r.crudaCaudalEntrada! > 0 &&
+            !DateTime(r.fecha.year, r.fecha.month, r.fecha.day).isAfter(dia))
+          r,
+    ]..sort((a, b) => momentoRegistro(a.fecha, a.hora).compareTo(momentoRegistro(b.fecha, b.hora)));
+    return candidatos.isEmpty ? null : candidatos.last;
   }
 }
