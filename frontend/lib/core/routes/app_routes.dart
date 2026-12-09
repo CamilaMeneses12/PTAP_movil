@@ -22,6 +22,7 @@ import '../../presentation/help/screens/ayuda_screen.dart';
 import '../../presentation/help/screens/normatividad_screen.dart';
 import '../../presentation/history/screens/historial_screen.dart';
 import '../../presentation/home/screens/balance_agua_screen.dart';
+import '../../presentation/home/screens/detalle_indicadores_screen.dart';
 import '../../presentation/home/screens/home_screen.dart';
 import '../../presentation/meters/screens/detalle_jornada_medidores_screen.dart';
 import '../../presentation/meters/screens/formulario_jornada_medidores_screen.dart';
@@ -66,6 +67,8 @@ class AppRoutes {
   static const String fisicoquimicos = '/fisicoquimicos';
   static const String fisicoquimicoNuevo = '/fisicoquimicos/nuevo';
   static const String fisicoquimicoDetalle = '/fisicoquimicos/detalle';
+  static const String caudalEntrada = '/fisicoquimicos/caudal-entrada';
+  static const String eficienciaPlanta = '/fisicoquimicos/eficiencia';
 
   // Medidores y Pérdidas
   static const String medidores = '/medidores';
@@ -270,6 +273,16 @@ class AppRoutes {
             final jornada = state.extra as JornadaMedidores;
             return DetalleJornadaMedidoresScreen(jornada: jornada);
           },
+        ),
+        GoRoute(
+          path: caudalEntrada,
+          name: 'caudalEntrada',
+          builder: (context, state) => const DetalleCaudalEntradaScreen(),
+        ),
+        GoRoute(
+          path: eficienciaPlanta,
+          name: 'eficienciaPlanta',
+          builder: (context, state) => const DetalleEficienciaScreen(),
         ),
         GoRoute(
           path: balanceAgua,

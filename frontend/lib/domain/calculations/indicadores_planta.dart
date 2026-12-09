@@ -249,25 +249,54 @@ class IndicadoresPlanta {
     return v == null || v < 0 ? null : v;
   }
 
-  /// Eficiencia con el último DO-F-070 que trae turbidez cruda, filtrada o dosis.
-  static EficienciaPlanta? eficienciaPlanta(List<RegistroFisicoquimico> registros) {
+  static EficienciaPlanta _eficienciaDe(RegistroFisicoquimico r) => EficienciaPlanta(
+        registro: r,
+        turbidezCruda: r.crudaTurbidez,
+        turbidezFiltrada: r.filtradaTurbidez,
+        remocionTurbidezPct: remocionTurbidez(cruda: r.crudaTurbidez, filtrada: r.filtradaTurbidez),
+        dosisCoagulanteMgL: dosisCoagulante(r.crudaDosisCoagulante),
+      );
+
+  /// Eficiencia de los últimos [cantidad] DO-F-070 que traen turbidez cruda, filtrada o dosis,
+  /// del más reciente al más antiguo.
+  static List<EficienciaPlanta> historialEficiencia(List<RegistroFisicoquimico> registros, {int cantidad = 30}) {
     final con = [
       for (final r in registros)
         if (r.crudaTurbidez != null ||
             r.filtradaTurbidez != null ||
             (r.crudaDosisCoagulante != null && r.crudaDosisCoagulante!.trim().isNotEmpty))
           r,
-    ]..sort((a, b) => momentoRegistro(a.fecha, a.hora).compareTo(momentoRegistro(b.fecha, b.hora)));
-    if (con.isEmpty) return null;
-    final r = con.last;
-    return EficienciaPlanta(
-      registro: r,
-      turbidezCruda: r.crudaTurbidez,
-      turbidezFiltrada: r.filtradaTurbidez,
-      remocionTurbidezPct: remocionTurbidez(cruda: r.crudaTurbidez, filtrada: r.filtradaTurbidez),
-      dosisCoagulanteMgL: dosisCoagulante(r.crudaDosisCoagulante),
-    );
+    ]..sort((a, b) => momentoRegistro(b.fecha, b.hora).compareTo(momentoRegistro(a.fecha, a.hora)));
+    return [for (final r in con.take(cantidad)) _eficienciaDe(r)];
   }
+
+  /// Eficiencia con el último DO-F-070 que trae turbidez cruda, filtrada o dosis.
+  static EficienciaPlanta? eficienciaPlanta(List<RegistroFisicoquimico> registros) {
+    final h = historialEficiencia(registros, cantidad: 1);
+    return h.isEmpty ? null : h.first;
+  }
+
+  /// Promedio de la remoción de turbidez de un historial; null si ningún registro la tiene.
+  static double? remocionPromedio(List<EficienciaPlanta> historial) {
+    final v = [for (final e in historial) ?e.remocionTurbidezPct];
+    return v.isEmpty ? null : v.reduce((a, b) => a + b) / v.length;
+  }
+
+  /// Últimos [cantidad] DO-F-070 con caudal de entrada, del más reciente al más antiguo.
+  static List<RegistroFisicoquimico> historialCaudalEntrada(List<RegistroFisicoquimico> registros, {int cantidad = 30}) {
+    final con = [
+      for (final r in registros)
+        if (r.crudaCaudalEntrada != null && r.crudaCaudalEntrada! > 0) r,
+    ]..sort((a, b) => momentoRegistro(b.fecha, b.hora).compareTo(momentoRegistro(a.fecha, a.hora)));
+    return con.take(cantidad).toList();
+  }
+
+  /// Caudal de entrada de los últimos [cantidad] DO-F-070, en orden cronológico.
+  static List<PuntoTendencia> tendenciaCaudalEntrada(List<RegistroFisicoquimico> registros, {int cantidad = 15}) =>
+      _ultimos(registros, (r) {
+        final v = r.crudaCaudalEntrada;
+        return v != null && v > 0 ? v : null;
+      }, cantidad);
 
   static List<PuntoTendencia> _ultimos(
     List<RegistroFisicoquimico> registros,

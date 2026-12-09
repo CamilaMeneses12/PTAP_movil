@@ -253,16 +253,12 @@ class HomeScreen extends StatelessWidget {
                 resumen: caudalEntrada,
                 caudalQuebradaLS: caudal?.ultimo.caudalLS,
                 alRegistrar: registrarFisico,
-                alVerDetalle: caudalEntrada == null
-                    ? null
-                    : () => context.push(AppRoutes.fisicoquimicoDetalle, extra: caudalEntrada.ultimoRegistro),
+                alVerDetalle: caudalEntrada == null ? null : () => context.push(AppRoutes.caudalEntrada),
               ),
               TarjetaEficienciaPlanta(
                 eficiencia: eficiencia,
                 alRegistrar: registrarFisico,
-                alVerDetalle: eficiencia == null
-                    ? null
-                    : () => context.push(AppRoutes.fisicoquimicoDetalle, extra: eficiencia.registro),
+                alVerDetalle: eficiencia == null ? null : () => context.push(AppRoutes.eficienciaPlanta),
               ),
               TarjetaPerdidasAgua(
                 jornada: jornada,

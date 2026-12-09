@@ -265,4 +265,33 @@ void main() {
       expect(IndicadoresPlanta.tendenciaCaudalQuebrada([]), isEmpty);
     });
   });
+
+  group('Detalles de caudal de entrada y eficiencia', () {
+    final registros = [
+      _registro(DateTime(2026, 1, 1), caudal: 0.5, turbidezCruda: 27.23, turbidezFiltrada: 0),
+      _registro(DateTime(2026, 1, 3), caudal: 0.9, turbidezCruda: 45.41, turbidezFiltrada: 19.35, dosis: '10'),
+      _registro(DateTime(2026, 1, 2), caudal: 0.015),
+      _registro(DateTime(2026, 1, 4)), // sin datos
+    ];
+
+    test('historial del caudal de entrada: del más reciente al más antiguo', () {
+      final h = IndicadoresPlanta.historialCaudalEntrada(registros);
+      expect(h.map((r) => r.crudaCaudalEntrada), [0.9, 0.015, 0.5]);
+      expect(IndicadoresPlanta.historialCaudalEntrada(registros, cantidad: 1), hasLength(1));
+      expect(IndicadoresPlanta.historialCaudalEntrada([]), isEmpty);
+    });
+
+    test('tendencia del caudal de entrada en orden cronológico', () {
+      expect(IndicadoresPlanta.tendenciaCaudalEntrada(registros).map((p) => p.valor), [0.5, 0.015, 0.9]);
+    });
+
+    test('historial de eficiencia y remoción promedio', () {
+      final h = IndicadoresPlanta.historialEficiencia(registros);
+      expect(h, hasLength(2));
+      expect(h.first.remocionTurbidezPct, closeTo(57.4, 0.05));
+      expect(h.first.dosisCoagulanteMgL, 10);
+      expect(IndicadoresPlanta.remocionPromedio(h), closeTo((100 + 57.39) / 2, 0.05));
+      expect(IndicadoresPlanta.remocionPromedio([]), isNull);
+    });
+  });
 }
