@@ -1,6 +1,8 @@
+import '../../data/models/caudal_historico_modelo.dart';
 import '../../data/models/medidores_modelos.dart';
 import '../../data/models/registro_fisicoquimico.dart';
 import '../alertas/catalogo_parametros_alerta.dart';
+import '../validators/validador_campos.dart';
 import '../validators/validador_rangos.dart';
 import 'resumen_inicio.dart';
 
@@ -87,6 +89,30 @@ class ConsumoPorArea {
 
   double get totalM3 => ranking.fold(0.0, (s, a) => s + a.consumoM3);
 }
+
+/// Eficiencia de la planta con el último DO-F-070: remoción de turbidez y dosis de coagulante.
+class EficienciaPlanta {
+  final RegistroFisicoquimico registro;
+  final double? turbidezCruda;
+  final double? turbidezFiltrada;
+
+  /// Remoción de turbidez (%); null = "N/D" (turbidez cruda 0 o sin datos).
+  final double? remocionTurbidezPct;
+
+  /// Dosis de coagulante en mg/L; null = "—" (vacía o escrita como texto, p. ej. "mínima").
+  final double? dosisCoagulanteMgL;
+
+  const EficienciaPlanta({
+    required this.registro,
+    required this.turbidezCruda,
+    required this.turbidezFiltrada,
+    required this.remocionTurbidezPct,
+    required this.dosisCoagulanteMgL,
+  });
+}
+
+/// Un punto de una tendencia (mismo formato que la tendencia de cloro).
+typedef PuntoTendencia = ({DateTime momento, double valor});
 
 /// Indicadores del dashboard calculados con los registros del operario.
 ///
@@ -209,5 +235,71 @@ class IndicadoresPlanta {
           r,
     ]..sort((a, b) => momentoRegistro(a.fecha, a.hora).compareTo(momentoRegistro(b.fecha, b.hora)));
     return candidatos.isEmpty ? null : candidatos.last;
+  }
+
+  /// Remoción de turbidez % = (cruda − filtrada) ÷ cruda × 100. Null si la cruda es 0 o falta un dato.
+  static double? remocionTurbidez({required double? cruda, required double? filtrada}) {
+    if (cruda == null || filtrada == null || cruda <= 0 || filtrada < 0) return null;
+    return (cruda - filtrada) / cruda * 100;
+  }
+
+  /// Dosis de coagulante en mg/L si el texto guardado es un número ("0,05"); null si no.
+  static double? dosisCoagulante(String? texto) {
+    final v = ValidadorCampos.parsear(texto);
+    return v == null || v < 0 ? null : v;
+  }
+
+  /// Eficiencia con el último DO-F-070 que trae turbidez cruda, filtrada o dosis.
+  static EficienciaPlanta? eficienciaPlanta(List<RegistroFisicoquimico> registros) {
+    final con = [
+      for (final r in registros)
+        if (r.crudaTurbidez != null ||
+            r.filtradaTurbidez != null ||
+            (r.crudaDosisCoagulante != null && r.crudaDosisCoagulante!.trim().isNotEmpty))
+          r,
+    ]..sort((a, b) => momentoRegistro(a.fecha, a.hora).compareTo(momentoRegistro(b.fecha, b.hora)));
+    if (con.isEmpty) return null;
+    final r = con.last;
+    return EficienciaPlanta(
+      registro: r,
+      turbidezCruda: r.crudaTurbidez,
+      turbidezFiltrada: r.filtradaTurbidez,
+      remocionTurbidezPct: remocionTurbidez(cruda: r.crudaTurbidez, filtrada: r.filtradaTurbidez),
+      dosisCoagulanteMgL: dosisCoagulante(r.crudaDosisCoagulante),
+    );
+  }
+
+  static List<PuntoTendencia> _ultimos(
+    List<RegistroFisicoquimico> registros,
+    double? Function(RegistroFisicoquimico r) valor,
+    int cantidad,
+  ) {
+    final con = [
+      for (final r in registros)
+        if (valor(r) != null) r,
+    ]..sort((a, b) => momentoRegistro(a.fecha, a.hora).compareTo(momentoRegistro(b.fecha, b.hora)));
+    final desde = con.length > cantidad ? con.length - cantidad : 0;
+    return [for (final r in con.sublist(desde)) (momento: momentoRegistro(r.fecha, r.hora), valor: valor(r)!)];
+  }
+
+  /// Turbidez del agua filtrada de los últimos [cantidad] DO-F-070 (descarta negativos).
+  static List<PuntoTendencia> tendenciaTurbidezFiltrada(List<RegistroFisicoquimico> registros, {int cantidad = 10}) =>
+      _ultimos(registros, (r) {
+        final v = r.filtradaTurbidez;
+        return v != null && v >= 0 ? v : null;
+      }, cantidad);
+
+  /// pH del agua tratada de los últimos [cantidad] DO-F-070. Descarta valores fuera de 0–14
+  /// (como el 77 del Excel histórico), que son errores de digitación.
+  static List<PuntoTendencia> tendenciaPh(List<RegistroFisicoquimico> registros, {int cantidad = 10}) =>
+      _ultimos(registros, (r) {
+        final v = r.cloradaPh;
+        return v != null && v >= 0 && v <= 14 ? v : null;
+      }, cantidad);
+
+  /// Historial de aforos de la quebrada (aforos e históricos), del más antiguo al más reciente.
+  static List<PuntoTendencia> tendenciaCaudalQuebrada(List<PuntoCaudal> serie) {
+    final ordenada = [...serie]..sort((a, b) => a.fecha.compareTo(b.fecha));
+    return [for (final p in ordenada) (momento: p.fecha, valor: p.caudalLS)];
   }
 }

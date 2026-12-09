@@ -44,6 +44,7 @@ class HomeScreen extends StatelessWidget {
     final jornada = ResumenInicio.ultimaJornada(medidoresProv.jornadas);
     final resumenAlertas = ResumenInicio.resumenAlertas(alertasProv.activas);
     final caudalEntrada = IndicadoresPlanta.resumenCaudalEntrada(fisicoProv.registros);
+    final eficiencia = IndicadoresPlanta.eficienciaPlanta(fisicoProv.registros);
     final caudalBajoRango =
         caudal != null && IndicadoresPlanta.estadoCaudalQuebrada(caudal.ultimo.caudalLS) == EstadoRangoCaudal.bajoRango;
     final VoidCallback? registrarFisico = puedeEditar ? () => context.push(AppRoutes.fisicoquimicoNuevo) : null;
@@ -238,6 +239,11 @@ class HomeScreen extends StatelessWidget {
                 puntos: ResumenInicio.tendenciaCloro(fisicoProv.registros),
                 alRegistrar: registrarFisico,
               ),
+              TarjetaTendencias(
+                caudalQuebrada: IndicadoresPlanta.tendenciaCaudalQuebrada(caudalProv.serie),
+                turbidezFiltrada: IndicadoresPlanta.tendenciaTurbidezFiltrada(fisicoProv.registros),
+                ph: IndicadoresPlanta.tendenciaPh(fisicoProv.registros),
+              ),
               TarjetaCaudalQuebrada(
                 caudal: caudal,
                 alRegistrar: puedeEditar ? () => context.push(AppRoutes.caudalNuevo) : null,
@@ -250,6 +256,13 @@ class HomeScreen extends StatelessWidget {
                 alVerDetalle: caudalEntrada == null
                     ? null
                     : () => context.push(AppRoutes.fisicoquimicoDetalle, extra: caudalEntrada.ultimoRegistro),
+              ),
+              TarjetaEficienciaPlanta(
+                eficiencia: eficiencia,
+                alRegistrar: registrarFisico,
+                alVerDetalle: eficiencia == null
+                    ? null
+                    : () => context.push(AppRoutes.fisicoquimicoDetalle, extra: eficiencia.registro),
               ),
               TarjetaPerdidasAgua(
                 jornada: jornada,

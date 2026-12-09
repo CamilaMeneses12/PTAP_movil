@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:planta_agua/data/models/caudal_historico_modelo.dart';
 import 'package:planta_agua/data/models/medidores_modelos.dart';
 import 'package:planta_agua/data/models/registro_fisicoquimico.dart';
 import 'package:planta_agua/domain/calculations/indicadores_planta.dart';
@@ -197,6 +198,71 @@ void main() {
       final c = IndicadoresPlanta.consumoPorArea([]);
       expect(c.ranking, isEmpty);
       expect(c.totalM3, 0);
+    });
+  });
+
+  group('Bloque C · Eficiencia de la planta', () {
+    test('turbidez cruda 27,23 y filtrada 0 → 100 % de remoción', () {
+      expect(IndicadoresPlanta.remocionTurbidez(cruda: 27.23, filtrada: 0), closeTo(100, 1e-9));
+    });
+
+    test('turbidez cruda 45,41 y filtrada 19,35 → ≈ 57,4 %', () {
+      expect(IndicadoresPlanta.remocionTurbidez(cruda: 45.41, filtrada: 19.35), closeTo(57.4, 0.05));
+    });
+
+    test('turbidez cruda 0 o sin datos → N/D (null)', () {
+      expect(IndicadoresPlanta.remocionTurbidez(cruda: 0, filtrada: 0), isNull);
+      expect(IndicadoresPlanta.remocionTurbidez(cruda: null, filtrada: 1), isNull);
+      expect(IndicadoresPlanta.remocionTurbidez(cruda: 10, filtrada: null), isNull);
+    });
+
+    test('dosis de coagulante: número con coma o punto; texto o vacío → — (null)', () {
+      expect(IndicadoresPlanta.dosisCoagulante('0,05'), 0.05);
+      expect(IndicadoresPlanta.dosisCoagulante('12.5'), 12.5);
+      expect(IndicadoresPlanta.dosisCoagulante('minima'), isNull);
+      expect(IndicadoresPlanta.dosisCoagulante('0,025mg/l'), isNull);
+      expect(IndicadoresPlanta.dosisCoagulante(''), isNull);
+      expect(IndicadoresPlanta.dosisCoagulante(null), isNull);
+    });
+
+    test('usa el último DO-F-070 con datos; null sin registros', () {
+      expect(IndicadoresPlanta.eficienciaPlanta([]), isNull);
+      final e = IndicadoresPlanta.eficienciaPlanta([
+        _registro(DateTime(2026, 1, 1), turbidezCruda: 27.23, turbidezFiltrada: 0, dosis: '10'),
+        _registro(DateTime(2026, 1, 2), turbidezCruda: 45.41, turbidezFiltrada: 19.35, dosis: 'minima'),
+        _registro(DateTime(2026, 1, 3)), // vacío: no cuenta
+      ])!;
+      expect(e.remocionTurbidezPct, closeTo(57.4, 0.05));
+      expect(e.dosisCoagulanteMgL, isNull);
+    });
+  });
+
+  group('Bloque C · Tendencias', () {
+    test('pH descarta valores fuera de 0–14 (el 77 histórico) y toma los últimos', () {
+      final registros = [
+        for (var d = 1; d <= 12; d++) _registro(DateTime(2026, 1, d), phTratada: d == 5 ? 77 : 7.0 + d / 100),
+      ];
+      final serie = IndicadoresPlanta.tendenciaPh(registros);
+      expect(serie, hasLength(10));
+      expect(serie.any((p) => p.valor > 14), isFalse);
+      expect(serie.last.valor, closeTo(7.12, 1e-9));
+    });
+
+    test('turbidez filtrada en orden cronológico', () {
+      final serie = IndicadoresPlanta.tendenciaTurbidezFiltrada([
+        _registro(DateTime(2026, 1, 2), turbidezFiltrada: 1.5),
+        _registro(DateTime(2026, 1, 1), turbidezFiltrada: 0.5),
+      ]);
+      expect(serie.map((p) => p.valor), [0.5, 1.5]);
+    });
+
+    test('caudal de la quebrada: todo el historial ordenado', () {
+      final serie = IndicadoresPlanta.tendenciaCaudalQuebrada([
+        PuntoCaudal(fecha: DateTime(2026, 10, 1), caudalLS: 8.4, esAforo: false),
+        PuntoCaudal(fecha: DateTime(2025, 2, 1), caudalLS: 24, esAforo: false),
+      ]);
+      expect(serie.map((p) => p.valor), [24, 8.4]);
+      expect(IndicadoresPlanta.tendenciaCaudalQuebrada([]), isEmpty);
     });
   });
 }
