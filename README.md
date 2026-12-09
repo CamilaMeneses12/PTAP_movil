@@ -69,6 +69,9 @@ flutter run                 # con el celular Android conectado
 Sin Supabase configurado, la app funciona en **modo local** con los registros reales del Excel
 (`frontend/assets/datos/historico_excel.json`).
 
+Para compilar el APK que se instala en los celulares de la planta (firmado con la clave del
+proyecto), ver [docs/FIRMA_ANDROID.md](docs/FIRMA_ANDROID.md).
+
 ### Base de datos (Supabase)
 
 Ver [docs/GUIA_SUPABASE.md](docs/GUIA_SUPABASE.md): esquema, migraciones e importación de los

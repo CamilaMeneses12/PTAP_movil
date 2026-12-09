@@ -6,7 +6,7 @@ import 'package:path_provider/path_provider.dart';
 /// Esos pares (foto, número) son los datos para volver a entrenar el modelo en `entrenamiento/`.
 ///
 /// Carpeta (accesible por USB con adb, sin permisos especiales):
-///   /sdcard/Android/data/com.example.planta_agua/files/dataset_medidores/
+///   /sdcard/Android/data/co.edu.sena.ptap_lasalada/files/dataset_medidores/
 /// Nombre de cada archivo: `<dígitos de la lectura>__<medidor>_<fecha>.jpg` (ej. 08136267__MIC-01_20261119_1012.jpg)
 class DatasetMedidoresService {
   static const String carpeta = 'dataset_medidores';

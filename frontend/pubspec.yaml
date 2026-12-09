@@ -2,7 +2,7 @@ name: planta_agua
 description: "Aplicación móvil de control y seguimiento para planta de tratamiento de agua potable SENA."
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.13.7
@@ -28,6 +28,7 @@ dependencies:
   image: ^4.3.0
   tflite_flutter: ^0.12.1
   flutter_secure_storage: ^11.2.0
+  material_ui: ^1.10.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
