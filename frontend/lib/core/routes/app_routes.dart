@@ -8,7 +8,6 @@ import '../../presentation/admin/screens/admin_dashboard_screen.dart';
 import '../../presentation/alerts/screens/alertas_screen.dart';
 import '../../presentation/alerts/screens/detalle_alerta_screen.dart';
 import '../../presentation/asistente/screens/asistente_screen.dart';
-import '../../presentation/asistente/screens/conexion_mcp_screen.dart';
 import '../../presentation/auth/providers/auth_provider.dart';
 import '../../presentation/auth/screens/login_screen.dart';
 import '../../presentation/auth/screens/perfil_screen.dart';
@@ -21,6 +20,8 @@ import '../../presentation/flow/screens/monitoreo_screen.dart';
 import '../../presentation/help/screens/ayuda_screen.dart';
 import '../../presentation/help/screens/normatividad_screen.dart';
 import '../../presentation/history/screens/historial_screen.dart';
+import '../../presentation/home/screens/balance_agua_screen.dart';
+import '../../presentation/home/screens/detalle_indicadores_screen.dart';
 import '../../presentation/home/screens/home_screen.dart';
 import '../../presentation/meters/screens/detalle_jornada_medidores_screen.dart';
 import '../../presentation/meters/screens/formulario_jornada_medidores_screen.dart';
@@ -58,18 +59,18 @@ class AppRoutes {
   // Asistente PTAP (chatbot con la API de DeepSeek; la clave la pone el usuario)
   static const String asistente = '/asistente';
 
-  // Conexión de asistentes de IA al servidor MCP de la planta
-  static const String mcp = '/asistente/mcp';
-
   // Parámetros Fisicoquímicos (DO-F-070)
   static const String fisicoquimicos = '/fisicoquimicos';
   static const String fisicoquimicoNuevo = '/fisicoquimicos/nuevo';
   static const String fisicoquimicoDetalle = '/fisicoquimicos/detalle';
+  static const String caudalEntrada = '/fisicoquimicos/caudal-entrada';
+  static const String eficienciaPlanta = '/fisicoquimicos/eficiencia';
 
   // Medidores y Pérdidas
   static const String medidores = '/medidores';
   static const String medidoresNuevo = '/medidores/nuevo';
   static const String medidoresDetalle = '/medidores/detalle';
+  static const String balanceAgua = '/medidores/balance';
 
   // Caudal Quebrada La Seca
   static const String caudal = '/caudal';
@@ -222,11 +223,6 @@ class AppRoutes {
           builder: (context, state) => DetalleAlertaScreen(alertaId: state.pathParameters['id']!),
         ),
         GoRoute(
-          path: mcp,
-          name: 'mcp',
-          builder: (context, state) => const ConexionMcpScreen(),
-        ),
-        GoRoute(
           path: asistente,
           name: 'asistente',
           builder: (context, state) => const AsistenteScreen(),
@@ -267,6 +263,24 @@ class AppRoutes {
           builder: (context, state) {
             final jornada = state.extra as JornadaMedidores;
             return DetalleJornadaMedidoresScreen(jornada: jornada);
+          },
+        ),
+        GoRoute(
+          path: caudalEntrada,
+          name: 'caudalEntrada',
+          builder: (context, state) => const DetalleCaudalEntradaScreen(),
+        ),
+        GoRoute(
+          path: eficienciaPlanta,
+          name: 'eficienciaPlanta',
+          builder: (context, state) => const DetalleEficienciaScreen(),
+        ),
+        GoRoute(
+          path: balanceAgua,
+          name: 'balanceAgua',
+          builder: (context, state) {
+            final jornada = state.extra as JornadaMedidores;
+            return BalanceAguaScreen(jornada: jornada);
           },
         ),
         GoRoute(

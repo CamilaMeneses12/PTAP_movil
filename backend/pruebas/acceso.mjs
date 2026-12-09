@@ -2,12 +2,11 @@
 // Uso (con la API en ejecución): node pruebas/acceso.mjs
 //
 // En cada corrida crea tres usuarios nuevos: Ana y Beto (operarios) y Carla, a quien el administrador
-// del .env vuelve consultora SIGA. Ejecuta pruebas sobre la API y el servidor MCP; cada una dice qué
+// del .env vuelve consultora SIGA. Ejecuta pruebas sobre la API; cada una dice qué
 // respuesta espera y cuál obtuvo. El detalle queda en pruebas/resultados-acceso.csv.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CARPETA, llamar } from './comun.mjs';
-import { conectarMcp, textoDe } from './mcp-cliente.mjs';
 
 const env = Object.fromEntries(
   readFileSync(join(CARPETA, '..', '.env'), 'utf8')
@@ -39,8 +38,6 @@ async function nuevo(nombre) {
   return { ...r.datos.usuario, token: r.datos.token };
 }
 
-const tokenMcp = async (token) => (await llamar('POST', '/api/auth/token-mcp', { token })).datos.token;
-
 // ---------------------------------------------------------------- preparación
 const ana = await nuevo('Ana');
 const beto = await nuevo('Beto');
@@ -58,8 +55,6 @@ await probar('admin', 'El administrador vuelve consultora SIGA a Carla', 200, 'P
 await probar('identidad', 'GET /api/registros sin token', 401, 'GET', '/api/registros');
 await probar('identidad', 'GET /api/auth/yo sin token', 401, 'GET', '/api/auth/yo');
 await probar('identidad', 'GET /api/auth/yo con un token alterado', 401, 'GET', '/api/auth/yo', { token: ana.token.slice(0, -3) + 'abc' });
-const mcpAna = await tokenMcp(ana.token);
-await probar('identidad', 'El token MCP no sirve en la API web', 401, 'GET', '/api/auth/yo', { token: mcpAna });
 await probar('identidad', 'Entrar con clave errada', 401, 'POST', '/api/auth/entrar', { cuerpo: { correo: `ana.${sello}@ptap.test`, clave: 'otra-clave-1' } });
 await probar('identidad', 'Entrar con un correo que no existe', 401, 'POST', '/api/auth/entrar', { cuerpo: { correo: `nadie.${sello}@ptap.test`, clave: CLAVE } });
 await probar('validación', 'Registrarse enviando "rol": "administrador"', 400, 'POST', '/api/auth/registro', {
@@ -136,44 +131,9 @@ await probar('registros', 'Ana anula un registro suyo pendiente', 200, 'PATCH', 
 await probar('chat', 'El historial del chat exige token', 401, 'GET', '/api/chat/historial');
 await probar('chat', 'Un mensaje vacío al chat', 400, 'POST', '/api/chat', { token: ana.token, cuerpo: { mensaje: '' } });
 
-// ---------------------------------------------------------------- MCP
-async function herramientas(token) {
-  const cliente = await conectarMcp(token);
-  const { tools } = await cliente.listTools();
-  await cliente.close();
-  return tools.map((t) => t.name);
-}
-async function usar(token, nombre, argumentos) {
-  const cliente = await conectarMcp(token);
-  try {
-    const r = await cliente.callTool({ name: nombre, arguments: argumentos });
-    return { error: r.isError === true, texto: textoDe(r) };
-  } catch (error) {
-    return { error: true, texto: error.message };
-  } finally {
-    await cliente.close();
-  }
-}
-
-const mcpBeto = await tokenMcp(beto.token);
-const mcpCarla = await tokenMcp(carla.token);
-const mcpAdmin = await tokenMcp(admin.token);
-const sinToken = await llamar('POST', '/mcp', { cuerpo: {} });
-anotar('mcp', 'POST /mcp sin token', 401, sinToken.estado);
-anotar('mcp', 'La respuesta 401 trae WWW-Authenticate: Bearer', 'Bearer', sinToken.encabezados.get('www-authenticate'));
-anotar('mcp', 'El token web no sirve en el servidor MCP', 401, (await llamar('POST', '/mcp', { token: ana.token, cuerpo: {} })).estado);
-anotar('mcp', 'Ana (operaria) ve 5 herramientas', 5, (await herramientas(mcpAna)).length);
-anotar('mcp', 'Carla (consultora) ve 3 herramientas', 3, (await herramientas(mcpCarla)).length);
-anotar('mcp', 'El administrador ve 6 herramientas', 6, (await herramientas(mcpAdmin)).length);
-anotar('mcp', 'Ana llama cambiar_estado_registro a la fuerza', 'error', (await usar(mcpAna, 'cambiar_estado_registro', { codigo: cod, estado: 'revisado' })).error ? 'error' : 'ok');
-anotar('mcp', 'Carla llama registrar_medicion a la fuerza', 'error', (await usar(mcpCarla, 'registrar_medicion', registro)).error ? 'error' : 'ok');
-const porMcp = await usar(mcpBeto, 'registrar_medicion', registro);
-anotar('mcp', 'Beto registra por MCP y queda como responsable', 'Beto', porMcp.error ? 'error' : JSON.parse(porMcp.texto).responsable);
-anotar('mcp', 'Beto consulta por MCP el registro de Ana', 'error', (await usar(mcpBeto, 'consultar_registros', { codigo: cod })).error ? 'error' : 'ok');
-anotar('mcp', 'Carla consulta por MCP el registro de Ana', 'ok', (await usar(mcpCarla, 'consultar_registros', { codigo: cod })).error ? 'error' : 'ok');
 // Cambio de rol con efecto inmediato: el rol no va en el token, se consulta en cada petición.
 await llamar('PATCH', `/api/usuarios/${carla.id}/rol`, { token: admin.token, cuerpo: { rol: 'operario' } });
-anotar('rol', 'Con el mismo token MCP, Carla (ahora operaria) ve 5 herramientas', 5, (await herramientas(mcpCarla)).length);
+await probar('rol', 'Con el mismo token, Carla (ahora operaria) puede registrar', 201, 'POST', '/api/registros', { token: carla.token, cuerpo: registro });
 
 // ---------------------------------------------------------------- límite de intentos
 let bloqueado = 0;

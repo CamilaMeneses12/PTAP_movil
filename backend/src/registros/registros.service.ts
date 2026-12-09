@@ -30,7 +30,7 @@ const fuera = (valor: number, min: number | null, max: number | null) =>
   (min !== null && valor < min) || (max !== null && valor > max);
 
 // Todas las reglas de los registros, en un solo lugar. Las cumple quien entre por cualquier puerta
-// (la app, la API o un asistente por MCP).
+// (la app o la API).
 @Injectable()
 export class RegistrosService {
   constructor(
@@ -55,7 +55,7 @@ export class RegistrosService {
     return this.aRespuesta(await this.buscar(actor, cod));
   }
 
-  async crear(actor: Actor, datos: NuevoRegistro, origen: 'api' | 'mcp') {
+  async crear(actor: Actor, datos: NuevoRegistro, origen: 'api') {
     if (!puedeEscribir(actor)) {
       throw new ForbiddenException('El consultor SIGA solo puede consultar, no registrar');
     }

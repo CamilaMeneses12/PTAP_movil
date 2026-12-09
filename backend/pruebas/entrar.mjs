@@ -1,5 +1,5 @@
 // Uso: node pruebas/entrar.mjs correo clave
-// Guarda dos tokens en archivos ocultos de esta carpeta: el web (8 h) y el mcp (7 días).
+// Guarda el token web (8 h) en un archivo oculto de esta carpeta.
 import { guardarToken, llamar } from './comun.mjs';
 
 const [correo, clave] = process.argv.slice(2);
@@ -9,8 +9,6 @@ if (r.estado !== 200) {
   process.exitCode = 1;
 } else {
   guardarToken('web', r.datos.token);
-  const mcp = await llamar('POST', '/api/auth/token-mcp', { token: r.datos.token });
-  guardarToken('mcp', mcp.datos.token);
   console.log(`Sesión iniciada: ${r.datos.usuario.nombre} (${r.datos.usuario.rol}).`);
-  console.log('Tokens guardados en pruebas/.token-web (8 horas) y pruebas/.token-mcp (7 días).');
+  console.log('Token guardado en pruebas/.token-web (8 horas).');
 }

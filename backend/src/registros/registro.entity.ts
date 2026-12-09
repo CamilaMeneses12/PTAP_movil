@@ -26,7 +26,7 @@ export class Registro {
   @Column({ type: 'enum', enum: TIPOS_REGISTRO })
   tipo: TipoRegistro;
 
-  // Por dónde entró: la API (app), o un asistente por MCP.
+  // Por dónde entró: la API (app). Registros antiguos pueden tener otro origen.
   @Column({ length: 10 })
   origen: string;
 

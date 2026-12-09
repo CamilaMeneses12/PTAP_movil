@@ -10,7 +10,6 @@ import 'core/utils/supabase_config.dart';
 import 'presentation/admin/providers/admin_provider.dart';
 import 'presentation/alerts/providers/alertas_provider.dart';
 import 'presentation/asistente/providers/asistente_provider.dart';
-import 'presentation/asistente/providers/mcp_provider.dart';
 import 'presentation/auth/providers/auth_provider.dart';
 import 'presentation/common/providers/sincronizacion_provider.dart';
 import 'presentation/flow/providers/caudal_provider.dart';
@@ -56,7 +55,6 @@ class _PlantaAguaAppState extends State<PlantaAguaApp> {
   late final UmbralesProvider _umbralesProvider;
   late final PreferenciasProvider _preferenciasProvider;
   late final AsistenteProvider _asistenteProvider;
-  late final McpProvider _mcpProvider;
   late final SincronizacionProvider _sincronizacionProvider;
 
   @override
@@ -73,7 +71,6 @@ class _PlantaAguaAppState extends State<PlantaAguaApp> {
     _umbralesProvider = UmbralesProvider()..cargar();
     _preferenciasProvider = PreferenciasProvider();
     _asistenteProvider = AsistenteProvider();
-    _mcpProvider = McpProvider();
     // Sube a Supabase lo que se guardó en el celular sin conexión.
     _sincronizacionProvider = SincronizacionProvider(
       fisico: _fisicoquimicoProvider,
@@ -132,7 +129,6 @@ class _PlantaAguaAppState extends State<PlantaAguaApp> {
         ChangeNotifierProvider.value(value: _umbralesProvider),
         ChangeNotifierProvider.value(value: _preferenciasProvider),
         ChangeNotifierProvider.value(value: _asistenteProvider),
-        ChangeNotifierProvider.value(value: _mcpProvider),
         ChangeNotifierProvider.value(value: _sincronizacionProvider),
         ChangeNotifierProvider.value(value: _temaProvider),
       ],

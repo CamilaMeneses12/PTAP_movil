@@ -2,7 +2,7 @@
   "name": "servidor-ia-ptap",
   "version": "1.0.0",
   "private": true,
-  "description": "API del Asistente PTAP: PostgreSQL, usuarios, roles, chatbot (nube + local) y servidor MCP con permisos",
+  "description": "API del Asistente PTAP: PostgreSQL, usuarios, roles y chatbot (nube + local)",
   "type": "module",
   "engines": {
     "node": ">=20.19"
@@ -17,8 +17,6 @@
     "pruebas:acceso": "node pruebas/acceso.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/node": "^2.1.2",
-    "@modelcontextprotocol/server": "^2.4.0",
     "@nestjs/common": "^12.6.0",
     "@nestjs/core": "^12.6.0",
     "@nestjs/jwt": "^12.0.5",
@@ -36,7 +34,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "^2.4.0",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.6",
     "typescript": "^6.0.3"

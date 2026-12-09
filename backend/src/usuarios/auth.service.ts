@@ -8,9 +8,10 @@ import { Usuario } from './usuario.entity.js';
 import type { Rol } from './usuario.entity.js';
 import type { EntrarDto, RegistroDto } from './dto.js';
 
-// Dos tipos de token: 'web' para la app y la API (8 horas) y 'mcp' para los asistentes (7 días).
-export type Audiencia = 'web' | 'mcp';
-const DURACION: Record<Audiencia, string> = { web: '8h', mcp: '7d' };
+// Tipo de token: 'web' para la app y la API (8 horas). Se valida la audiencia para rechazar
+// tokens emitidos para otro uso.
+export type Audiencia = 'web';
+const DURACION: Record<Audiencia, string> = { web: '8h' };
 
 // Huella de relleno: si el correo no existe, se compara igual para no revelarlo por el tiempo.
 const HUELLA_RELLENO = await cifrarClave('relleno-para-comparar');

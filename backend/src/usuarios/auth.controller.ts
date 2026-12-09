@@ -32,12 +32,6 @@ export class AuthController {
     return actor;
   }
 
-  // Token de 7 días para conectar un asistente (Claude Code) al servidor MCP.
-  @Post('auth/token-mcp')
-  async tokenMcp(@UsuarioActual() actor: Actor) {
-    return { token: await this.auth.emitir(actor, 'mcp'), vigencia: '7 días', rol: actor.rol };
-  }
-
   @Roles('administrador')
   @Get('usuarios')
   listar() {
