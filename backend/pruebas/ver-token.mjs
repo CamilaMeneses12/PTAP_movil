@@ -1,8 +1,8 @@
 // Muestra lo que lleva por dentro el token web guardado (va firmado, no cifrado).
-// Uso: node pruebas/ver-token.mjs [web|mcp]
+// Uso: node pruebas/ver-token.mjs
 import { leerToken } from './comun.mjs';
 
-const token = leerToken(process.argv[2] ?? 'web');
+const token = leerToken('web');
 if (!token) {
   console.log('No hay token guardado. Entre primero con node pruebas/entrar.mjs');
   process.exit(1);
