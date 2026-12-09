@@ -23,7 +23,7 @@ void main() {
     expect(primero.hora, '01:20');
     expect(primero.cloradaCloroResidual, 2.5);
     expect(primero.puntosControl.map((p) => p.areaNombre), ['Biocabaña', 'Agroindustria', 'Gastronomia', 'ENCC']);
-    expect(primero.createdBy, 'juanpadra@gmail.com');
+    expect(primero.createdBy, 'juanprada@gmail.com');
 
     // 17/02/2025: mismo balance que las celdas "Total" y "Agua en pérdida" del Excel.
     final jornada = jornadas.firstWhere((j) => j.fecha == DateTime(2025, 2, 17));
@@ -34,13 +34,13 @@ void main() {
 
   test('Los registros marcados con el correo del operario son suyos', () {
     final operario = UsuarioPerfil(
-      id: 'usr-123', nombreCompleto: 'Juan Padra', correo: 'JuanPadra@gmail.com', rol: 'operario',
+      id: 'usr-123', nombreCompleto: 'Juan Prada', correo: 'JuanPrada@gmail.com', rol: 'operario',
       activo: true, createdAt: DateTime(2026, 1, 1),
     );
     final item = ItemHistorial(
       id: 'x', tipo: TipoRegistroHistorial.fisicoquimico, fecha: DateTime(2025, 2, 21), hora: '01:20',
-      titulo: 'Calidad del Agua', subtitulo: '', responsable: 'juanpadra@gmail.com',
-      creadoPorId: 'juanpadra@gmail.com', tieneAlerta: false, objetoOriginal: null,
+      titulo: 'Calidad del Agua', subtitulo: '', responsable: 'juanprada@gmail.com',
+      creadoPorId: 'juanprada@gmail.com', tieneAlerta: false, objetoOriginal: null,
     );
     expect(EstadisticasPerfil.esDelUsuario(item, operario), isTrue);
   });

@@ -34,7 +34,7 @@ set client_min_messages = warning;
 -- En Supabase la crea la app (Crear cuenta); aquí se inserta en auth.users y el
 -- disparador on_auth_user_created le crea su perfil de operario.
 insert into auth.users (id, email, raw_user_meta_data)
-values ('00000000-0000-4000-8000-000000000001', 'juanpadra@gmail.com', '{}')
+values ('00000000-0000-4000-8000-000000000001', 'juanprada@gmail.com', '{}')
 on conflict (id) do nothing;
 
 \echo '4/4 Datos de los Excel'

@@ -27,6 +27,9 @@ En **SQL Editor → New query**, pegue y ejecute (**Run**) cada archivo de `data
 
 Cada uno debe terminar en **Success**.
 
+> **Atajo:** `database/instalar_supabase_1_esquema.sql` une `schema.sql` y las 8 migraciones en ese
+> orden. Se pega completo en una sola consulta y se puede correr de nuevo sin error.
+
 ## 3. Conectar la app
 
 1. En Supabase: **Project Settings → API**. Copie la **Project URL** y la **anon public key**.
@@ -41,7 +44,7 @@ Cada uno debe terminar en **Success**.
 
 ## 4. Cargar los registros reales del Excel
 
-1. En la app, cree la cuenta del operario que tomó los registros (**juanpadra@gmail.com**) con
+1. En la app, cree la cuenta del operario que tomó los registros (**juanprada@gmail.com**) con
    **Crear cuenta**: los registros importados quedan a su nombre.
 2. En **SQL Editor**, ejecute en orden:
    1. `database/importacion_excel_1_caudal.sql`
