@@ -1,0 +1,6 @@
+# Copie este archivo como android/key.properties (NO se sube a git) y ponga los datos de su clave.
+# Guarde el .jks FUERA del repositorio. Use barras / en la ruta, también en Windows.
+storeFile=C:/Users/USUARIO/claves-ptap/ptap-release.jks
+storePassword=CAMBIAR
+keyAlias=ptap
+keyPassword=CAMBIAR

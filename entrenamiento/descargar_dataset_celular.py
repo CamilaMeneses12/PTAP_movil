@@ -16,7 +16,7 @@ from PIL import Image
 
 from comun import DATOS, DIGITOS
 
-PAQUETE = "com.example.planta_agua"
+PAQUETE = "co.edu.sena.ptap_lasalada"
 RUTA_CELULAR = f"/sdcard/Android/data/{PAQUETE}/files/dataset_medidores"
 
 
