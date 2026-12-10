@@ -24,8 +24,13 @@ En **SQL Editor → New query**, pegue y ejecute (**Run**) cada archivo de `data
 7. `migracion_2026_12_rango_caudal_entrada.sql` (caudal de entrada real: 0,015–1,4 L/s)
 8. `migracion_2026_12_horas_operacion.sql` (horas de operación del caudal de entrada; correrla
    **antes** de instalar la versión de la app con los indicadores nuevos)
+9. `migracion_2026_12_permisos_api.sql` (permisos de las tablas para los usuarios con sesión; en
+   los proyectos nuevos de Supabase, sin ella la app recibe "permission denied" y se queda en modo local)
 
 Cada uno debe terminar en **Success**.
+
+> **Atajo:** `database/instalar_supabase_1_esquema.sql` une `schema.sql` y las 9 migraciones en ese
+> orden. Se pega completo en una sola consulta y se puede correr de nuevo sin error.
 
 ## 3. Conectar la app
 
@@ -41,7 +46,7 @@ Cada uno debe terminar en **Success**.
 
 ## 4. Cargar los registros reales del Excel
 
-1. En la app, cree la cuenta del operario que tomó los registros (**juanpadra@gmail.com**) con
+1. En la app, cree la cuenta del operario que tomó los registros (**juanprada@gmail.com**) con
    **Crear cuenta**: los registros importados quedan a su nombre.
 2. En **SQL Editor**, ejecute en orden:
    1. `database/importacion_excel_1_caudal.sql`

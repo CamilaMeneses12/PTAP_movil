@@ -17,7 +17,7 @@ Registros DO-F-070 con algún valor fuera de rango: 179.
 
 Regional, centro y sede no están en el Excel: se guardan como "Antioquia", "Centro de los Recursos Naturales Renovables La Salada" y "Sede Principal".
 
-Todos los registros quedan a nombre del operario que los tomó, la cuenta **juanpadra@gmail.com**: se guardan como creados por esa cuenta y con su nombre completo como responsable (el Excel no trae el responsable). La cuenta debe existir en la app antes de ejecutar los SQL.
+Todos los registros quedan a nombre del operario que los tomó, la cuenta **juanprada@gmail.com**: se guardan como creados por esa cuenta y con su nombre completo como responsable (el Excel no trae el responsable). La cuenta debe existir en la app antes de ejecutar los SQL.
 
 ## Correcciones y datos omitidos (revisar en el Excel)
 
