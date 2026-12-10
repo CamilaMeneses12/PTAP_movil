@@ -4,7 +4,7 @@
 -- Generado por database/importar_formatos_excel.py el 07/12/2026. No editar a mano.
 -- Ejecutar en Supabase › SQL Editor, en orden (1, 2, 3). Es seguro ejecutarlo de nuevo:
 -- cada registro tiene un id fijo y lo que ya está no se duplica.
--- Quedan a nombre del operario juanpadra@gmail.com (created_by y responsable). Revise docs/REPORTE_IMPORTACION.md.
+-- Quedan a nombre del operario juanprada@gmail.com (created_by y responsable). Revise docs/REPORTE_IMPORTACION.md.
 -- ==============================================================================
 
 do $$
@@ -13,9 +13,9 @@ declare
   v_nombre text;
 begin
   select id, nombre_completo into v_operario, v_nombre
-  from public.perfiles where lower(correo) = lower('juanpadra@gmail.com');
+  from public.perfiles where lower(correo) = lower('juanprada@gmail.com');
   if v_operario is null then
-    raise exception 'No existe la cuenta juanpadra@gmail.com. Créela primero en la app (Crear cuenta): los registros quedan a su nombre.';
+    raise exception 'No existe la cuenta juanprada@gmail.com. Créela primero en la app (Crear cuenta): los registros quedan a su nombre.';
   end if;
 
   insert into public.registros_fisicoquimicos (id, fecha, hora, regional, centro_formacion, sede, cruda_caudal_entrada, cruda_ph, cruda_turbidez, cruda_color, cruda_dureza, cruda_dosis_coagulante, filtrada_turbidez, filtrada_ph, clorada_turbidez, clorada_ph, clorada_color_aparente, clorada_cloro_residual, observaciones, responsable_nombre, fuera_de_rango, created_by) values

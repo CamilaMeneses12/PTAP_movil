@@ -4,7 +4,7 @@
 -- Generado por database/importar_formatos_excel.py el 07/12/2026. No editar a mano.
 -- Ejecutar en Supabase › SQL Editor, en orden (1, 2, 3). Es seguro ejecutarlo de nuevo:
 -- cada registro tiene un id fijo y lo que ya está no se duplica.
--- Quedan a nombre del operario juanpadra@gmail.com (created_by y responsable). Revise docs/REPORTE_IMPORTACION.md.
+-- Quedan a nombre del operario juanprada@gmail.com (created_by y responsable). Revise docs/REPORTE_IMPORTACION.md.
 -- ==============================================================================
 
 create table if not exists public.caudales_historicos (
@@ -60,9 +60,9 @@ declare
   v_nombre text;
 begin
   select id, nombre_completo into v_operario, v_nombre
-  from public.perfiles where lower(correo) = lower('juanpadra@gmail.com');
+  from public.perfiles where lower(correo) = lower('juanprada@gmail.com');
   if v_operario is null then
-    raise exception 'No existe la cuenta juanpadra@gmail.com. Créela primero en la app (Crear cuenta): los registros quedan a su nombre.';
+    raise exception 'No existe la cuenta juanprada@gmail.com. Créela primero en la app (Crear cuenta): los registros quedan a su nombre.';
   end if;
 
   insert into public.aforos_caudal (id, fecha, hora, ancho_cauce_m, profundidad_1_m, profundidad_2_m, profundidad_3_m, profundidad_4_m, distancia_flotador_m, tiempo_1_s, tiempo_2_s, tiempo_3_s, tiempo_4_s, factor_correccion, profundidad_promedio_m, area_seccion_m2, tiempo_promedio_s, velocidad_superficial_m_s, velocidad_corregida_m_s, caudal_m3_s, caudal_m3_h, caudal_l_s, caudal_l_h, observaciones, created_by) values

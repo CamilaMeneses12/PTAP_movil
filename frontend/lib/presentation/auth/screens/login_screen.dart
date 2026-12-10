@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/routes/app_routes.dart';
-import '../../../data/models/usuario_perfil.dart';
 import '../providers/auth_provider.dart';
 
 // Colores del diseño del login que no están en la paleta de la app.
@@ -13,14 +12,11 @@ const _textoSuave = Color(0xFF4A5A70);
 const _subtituloEncabezado = Color(0xFFCFE0F7);
 const _fondoCampo = Color(0xFFF7FAFD);
 const _bordeCampo = Color(0xFFC9D6E5);
-const _verdeOperario = Color(0xFF15803D);
-const _naranjaSiga = Color(0xFFB45309);
 
 /// Cuánto se monta la tarjeta de bienvenida sobre el borde inferior del encabezado.
 const double _solapeTarjeta = 28;
 
-/// Pantalla de inicio de sesión: encabezado institucional con degradado, tarjeta de acceso
-/// y botones de demostración por rol.
+/// Pantalla de inicio de sesión: encabezado institucional con degradado y tarjeta de acceso.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -62,24 +58,6 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  void _iniciarModoDemo(String rol) {
-    final authProvider = context.read<SesionUsuarioProvider>();
-    String nombre = 'Carlos Gómez (Operario)';
-    if (rol == 'administrador') nombre = 'Diego Calderón (Administrador)';
-    if (rol == 'consultor_siga') nombre = 'Auditor SIGA (La Salada)';
-
-    authProvider.establecerPerfilPrueba(
-      UsuarioPerfil(
-        id: 'demo-$rol',
-        nombreCompleto: nombre,
-        correo: 'demo.$rol@sena.edu.co',
-        rol: rol,
-        activo: true,
-        createdAt: DateTime.now(),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<SesionUsuarioProvider>();
@@ -114,12 +92,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       const Spacer(),
-                      const SizedBox(height: 16),
-                      _AccesoDemo(
-                        alOperario: () => _iniciarModoDemo('operario'),
-                        alAdmin: () => _iniciarModoDemo('administrador'),
-                        alSiga: () => _iniciarModoDemo('consultor_siga'),
-                      ),
                       SizedBox(height: 28 + MediaQuery.of(context).padding.bottom),
                     ],
                   ),
@@ -411,70 +383,4 @@ class _WavesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _WavesPainter oldDelegate) => oldDelegate.turquesa != turquesa;
-}
-
-/// Fila fija abajo con los accesos de demostración por rol.
-class _AccesoDemo extends StatelessWidget {
-  final VoidCallback alOperario;
-  final VoidCallback alAdmin;
-  final VoidCallback alSiga;
-
-  const _AccesoDemo({required this.alOperario, required this.alAdmin, required this.alSiga});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          const Text('Demo:', style: TextStyle(fontSize: 12, color: _textoSuave)),
-          _BotonRolDemo(titulo: 'Operario', color: _verdeOperario, onTap: alOperario),
-          _BotonRolDemo(titulo: 'Admin', color: AppColors.azulMarino, onTap: alAdmin),
-          _BotonRolDemo(titulo: 'SIGA', color: _naranjaSiga, onTap: alSiga),
-        ],
-      ),
-    );
-  }
-}
-
-/// Botón tipo píldora para entrar en modo demostración con un rol.
-class _BotonRolDemo extends StatelessWidget {
-  final String titulo;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _BotonRolDemo({required this.titulo, required this.color, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final radio = BorderRadius.circular(18);
-    return Material(
-      color: Colors.white,
-      borderRadius: radio,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: radio,
-        child: Container(
-          height: 36,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            borderRadius: radio,
-            border: Border.all(color: _bordeCampo),
-          ),
-          // widthFactor 1: la píldora mide lo que su texto (sin esto ocupa todo el ancho).
-          child: Center(
-            widthFactor: 1,
-            child: Text(
-              titulo,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

@@ -36,13 +36,11 @@ void main() {
         expect(find.text('Bienvenido'), findsOneWidget);
         expect(find.text('Iniciar sesión'), findsOneWidget);
         expect(find.text('Crear nueva cuenta'), findsOneWidget);
+        // Ya no hay accesos de demostración: solo se entra con una cuenta real.
+        expect(find.text('Demo:'), findsNothing);
         for (final rol in ['Operario', 'Admin', 'SIGA']) {
-          expect(find.text(rol), findsOneWidget);
+          expect(find.text(rol), findsNothing);
         }
-        // Las píldoras de demostración miden lo que su texto: no ocupan todo el ancho.
-        final anchoPantalla = tester.view.physicalSize.width / tester.view.devicePixelRatio;
-        final pildora = tester.getSize(find.ancestor(of: find.text('Operario'), matching: find.byType(InkWell)).first);
-        expect(pildora.width, lessThan(anchoPantalla / 2));
         expect(tester.takeException(), isNull);
       });
     }

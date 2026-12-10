@@ -45,7 +45,7 @@ CENTRO = "Centro de los Recursos Naturales Renovables La Salada"
 SEDE = "Sede Principal"
 # Operario que tomó las muestras y las lecturas: los registros quedan a su nombre (created_by y
 # responsable). Debe tener cuenta en la app con este correo antes de ejecutar los SQL.
-CORREO_OPERARIO = "juanpadra@gmail.com"
+CORREO_OPERARIO = "juanprada@gmail.com"
 
 
 class SqlCrudo(str):
