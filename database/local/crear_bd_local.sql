@@ -29,6 +29,7 @@ set client_min_messages = warning;
 \ir ../migracion_2026_12_seguridad_rls.sql
 \ir ../migracion_2026_12_rango_caudal_entrada.sql
 \ir ../migracion_2026_12_horas_operacion.sql
+\ir ../migracion_2026_12_permisos_api.sql
 
 \echo '3/4 Cuenta del operario a cuyo nombre quedan los datos importados'
 -- En Supabase la crea la app (Crear cuenta); aquí se inserta en auth.users y el
