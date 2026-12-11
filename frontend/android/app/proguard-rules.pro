@@ -11,3 +11,7 @@
 # ni renombrarlo.
 -keep class org.tensorflow.** { *; }
 -dontwarn org.tensorflow.**
+
+# ML Kit (lector de texto de la cámara) crea estas clases por reflexión. La regla que trae la
+# librería no conserva el constructor y R8 lo quita: sin esto, el OCR falla solo en release.
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }
